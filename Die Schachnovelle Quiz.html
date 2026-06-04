@@ -1,0 +1,6052 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="orange">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Die Schachnovelle – vollständige interaktive Lernwebsite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   SCHACHNOVELLE LERNWEBSITE
+   Vollständige Ein-Datei-Website: HTML + CSS + JavaScript
+   Design: Orange / Schwarz / Weiss / Grau
+   ============================================================ */
+
+/* ============================================================
+   01 RESET
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-main);
+  background:
+    radial-gradient(circle at top left, rgba(249, 115, 22, 0.20), transparent 30rem),
+    radial-gradient(circle at bottom right, rgba(15, 23, 42, 0.12), transparent 34rem),
+    linear-gradient(135deg, var(--bg), var(--bg-soft));
+  color: var(--text);
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+/* ============================================================
+   02 THEME VARIABLES
+   ============================================================ */
+:root {
+  --font-main: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --orange: #f97316;
+  --orange-dark: #c2410c;
+  --orange-soft: #ffedd5;
+  --black: #0f0a06;
+  --grey-950: #020617;
+  --grey-900: #0f172a;
+  --grey-800: #1e293b;
+  --grey-700: #334155;
+  --grey-600: #475569;
+  --grey-500: #64748b;
+  --grey-400: #94a3b8;
+  --grey-300: #cbd5e1;
+  --grey-200: #e2e8f0;
+  --grey-100: #f1f5f9;
+  --grey-50: #f8fafc;
+  --white: #ffffff;
+  --green: #22c55e;
+  --green-soft: #dcfce7;
+  --red: #ef4444;
+  --red-soft: #fee2e2;
+  --blue: #0ea5e9;
+  --blue-soft: #e0f2fe;
+  --yellow: #f59e0b;
+  --yellow-soft: #fef3c7;
+  --purple: #8b5cf6;
+  --purple-soft: #ede9fe;
+
+  --primary: var(--orange);
+  --primary-dark: var(--orange-dark);
+  --primary-soft: var(--orange-soft);
+  --accent: #111827;
+  --bg: #fff7ed;
+  --bg-soft: #f8fafc;
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-strong: #ffffff;
+  --surface-muted: #f8fafc;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: rgba(15, 23, 42, 0.10);
+  --border-strong: rgba(15, 23, 42, 0.20);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.08);
+  --shadow: 0 12px 35px rgba(15, 23, 42, 0.12);
+  --shadow-lg: 0 24px 70px rgba(15, 23, 42, 0.18);
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius: 18px;
+  --radius-lg: 26px;
+  --radius-xl: 36px;
+  --transition: 190ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-bounce: 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+html[data-theme="dark"] {
+  --bg: #0f0a06;
+  --bg-soft: #111827;
+  --surface: rgba(15, 23, 42, 0.82);
+  --surface-strong: #111827;
+  --surface-muted: #1f2937;
+  --text: #f8fafc;
+  --text-muted: #cbd5e1;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.20);
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 28px 90px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="steel"] {
+  --primary: #64748b;
+  --primary-dark: #334155;
+  --primary-soft: #e2e8f0;
+  --bg: #f8fafc;
+  --bg-soft: #e2e8f0;
+}
+
+html[data-theme="amber"] {
+  --primary: #f59e0b;
+  --primary-dark: #b45309;
+  --primary-soft: #fef3c7;
+  --bg: #fffbeb;
+  --bg-soft: #f8fafc;
+}
+
+/* ============================================================
+   03 BACKGROUND DECORATION
+   ============================================================ */
+.app-shell {
+  position: relative;
+  min-height: 100vh;
+}
+
+.bg-board {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  opacity: 0.06;
+  background-image:
+    linear-gradient(45deg, var(--black) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--black) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--black) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--black) 75%);
+  background-size: 54px 54px;
+  background-position: 0 0, 0 27px, 27px -27px, -27px 0;
+  z-index: -2;
+}
+
+.bg-glow-one,
+.bg-glow-two,
+.bg-glow-three {
+  pointer-events: none;
+  position: fixed;
+  border-radius: 999px;
+  filter: blur(18px);
+  z-index: -1;
+}
+
+.bg-glow-one {
+  top: 8vh;
+  left: 8vw;
+  width: 15rem;
+  height: 15rem;
+  background: rgba(249, 115, 22, 0.18);
+}
+
+.bg-glow-two {
+  right: 3vw;
+  top: 30vh;
+  width: 20rem;
+  height: 20rem;
+  background: rgba(15, 10, 6, 0.09);
+}
+
+.bg-glow-three {
+  left: 22vw;
+  bottom: 8vh;
+  width: 18rem;
+  height: 18rem;
+  background: rgba(251, 146, 60, 0.12);
+}
+
+/* ============================================================
+   04 LAYOUT
+   ============================================================ */
+.container {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+.container-narrow {
+  width: min(860px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+.screen {
+  display: none;
+  min-height: 100vh;
+  padding: 28px 0 60px;
+  animation: screenIn 340ms var(--transition-bounce) both;
+}
+
+.screen.active {
+  display: block;
+}
+
+@keyframes screenIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.stack {
+  display: grid;
+  gap: 18px;
+}
+
+.stack-lg {
+  display: grid;
+  gap: 28px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 900px) {
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .grid-2,
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   05 NAVIGATION
+   ============================================================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(20px);
+  background: rgba(255, 247, 237, 0.76);
+  border-bottom: 1px solid var(--border);
+}
+
+html[data-theme="dark"] .topbar {
+  background: rgba(15, 10, 6, 0.75);
+}
+
+.topbar-inner {
+  width: min(1120px, calc(100% - 32px));
+  margin: 0 auto;
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--primary), var(--black));
+  color: white;
+  box-shadow: 0 12px 24px rgba(249, 115, 22, 0.28);
+  font-size: 22px;
+}
+
+.brand-title {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.brand-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   06 CARDS
+   ============================================================ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 22px;
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+  border-color: rgba(249, 115, 22, 0.24);
+}
+
+.card-hero {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(255, 237, 213, 0.80)),
+    radial-gradient(circle at top right, rgba(249, 115, 22, 0.18), transparent 20rem);
+  border: 1px solid rgba(249, 115, 22, 0.22);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: clamp(28px, 6vw, 54px);
+  overflow: hidden;
+  position: relative;
+}
+
+html[data-theme="dark"] .card-hero {
+  background:
+    linear-gradient(135deg, rgba(17, 24, 39, 0.96), rgba(15, 10, 6, 0.90)),
+    radial-gradient(circle at top right, rgba(249, 115, 22, 0.18), transparent 20rem);
+}
+
+.card-hero::after {
+  content: "♜ ♞ ♝ ♛ ♚ ♝ ♞ ♜";
+  position: absolute;
+  right: -30px;
+  bottom: -10px;
+  font-size: clamp(42px, 10vw, 110px);
+  color: rgba(15, 10, 6, 0.06);
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .card-hero::after {
+  color: rgba(255, 255, 255, 0.06);
+}
+
+/* ============================================================
+   07 TYPOGRAPHY
+   ============================================================ */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.title-xl {
+  font-size: clamp(34px, 7vw, 70px);
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+  font-weight: 950;
+}
+
+.title-lg {
+  font-size: clamp(27px, 4vw, 42px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 900;
+}
+
+.title-md {
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-weight: 850;
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.lead {
+  font-size: clamp(16px, 2vw, 20px);
+  color: var(--text-muted);
+  max-width: 72ch;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.highlight {
+  color: var(--primary-dark);
+}
+
+html[data-theme="dark"] .highlight {
+  color: #fb923c;
+}
+
+/* ============================================================
+   08 BUTTONS
+   ============================================================ */
+.btn {
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 18px;
+  font-weight: 850;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--surface-strong);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition), opacity var(--transition);
+  text-decoration: none;
+  user-select: none;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  border-color: transparent;
+}
+
+.btn-dark {
+  background: linear-gradient(135deg, var(--black), #1f2937);
+  color: white;
+  border-color: transparent;
+}
+
+.btn-soft {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-color: rgba(249, 115, 22, 0.22);
+}
+
+.btn-green {
+  background: linear-gradient(135deg, #22c55e, #15803d);
+  color: white;
+  border-color: transparent;
+}
+
+.btn-red {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  color: white;
+  border-color: transparent;
+}
+
+.btn-sm {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.btn-lg {
+  padding: 16px 24px;
+  border-radius: 18px;
+  font-size: 17px;
+}
+
+.button-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   09 FORMS
+   ============================================================ */
+.form-row {
+  display: grid;
+  gap: 8px;
+}
+
+.form-label {
+  font-weight: 850;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  background: var(--surface-strong);
+  color: var(--text);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+}
+
+.textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  border-color: rgba(249, 115, 22, 0.80);
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.12);
+}
+
+.choice-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.choice-card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface-strong);
+  transition: transform var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.choice-card:hover {
+  transform: translateX(4px);
+  border-color: rgba(249, 115, 22, 0.36);
+}
+
+.choice-card input {
+  accent-color: var(--primary);
+  margin-top: 4px;
+}
+
+.choice-card:has(input:checked) {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.choice-title {
+  font-weight: 900;
+}
+
+.choice-desc {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+/* ============================================================
+   10 START SCREEN
+   ============================================================ */
+.hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(280px, 0.86fr);
+  gap: 22px;
+  align-items: stretch;
+}
+
+@media (max-width: 900px) {
+  .hero-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  gap: 22px;
+}
+
+.hero-visual {
+  position: relative;
+  z-index: 1;
+  min-height: 360px;
+  display: grid;
+  place-items: center;
+}
+
+.board-card {
+  width: min(360px, 100%);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+  transform: rotate(-4deg);
+  border: 6px solid rgba(15, 10, 6, 0.85);
+  background: var(--black);
+}
+
+.board-square {
+  display: grid;
+  place-items: center;
+  font-size: clamp(20px, 4vw, 38px);
+  font-weight: 900;
+}
+
+.board-square.light {
+  background: #fed7aa;
+}
+
+.board-square.dark {
+  background: #0f0a06;
+  color: #fff7ed;
+}
+
+.floating-pill {
+  position: absolute;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  font-weight: 900;
+}
+
+.floating-pill.one {
+  top: 18px;
+  left: 10px;
+}
+
+.floating-pill.two {
+  bottom: 24px;
+  right: 12px;
+}
+
+.floating-pill.three {
+  top: 42%;
+  left: -4px;
+}
+
+/* ============================================================
+   11 HOME DASHBOARD
+   ============================================================ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 850px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.stat-card {
+  padding: 18px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-number {
+  font-size: 30px;
+  font-weight: 950;
+  line-height: 1;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 800;
+  margin-top: 6px;
+}
+
+.lz-tile {
+  min-height: 188px;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  position: relative;
+  overflow: hidden;
+}
+
+.lz-tile::after {
+  content: attr(data-icon);
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  font-size: 76px;
+  opacity: 0.08;
+  transform: rotate(-12deg);
+}
+
+.lz-chip {
+  width: fit-content;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-size: 12px;
+  font-weight: 950;
+}
+
+.progress-mini {
+  width: 100%;
+  height: 10px;
+  background: var(--grey-200);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-mini-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--primary), var(--black));
+  border-radius: 999px;
+  transition: width 500ms ease;
+}
+
+
+/* ── Compact learning objective selector (closer to the reference quiz layout) ── */
+.objective-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.objective-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border: 1px solid rgba(249, 115, 22, 0.22);
+  font-size: 12px;
+  font-weight: 950;
+}
+
+.objective-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 820px) {
+  .objective-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.objective-bar {
+  width: 100%;
+  min-height: 58px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--surface-strong);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: none;
+  transition: transform var(--transition), border-color var(--transition), background var(--transition), box-shadow var(--transition);
+}
+
+.objective-bar:hover {
+  transform: translateX(3px);
+  border-color: rgba(249, 115, 22, 0.42);
+  box-shadow: var(--shadow-sm);
+}
+
+.objective-bar.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.objective-bar:focus-visible {
+  outline: 4px solid rgba(249, 115, 22, 0.22);
+  outline-offset: 2px;
+}
+
+.objective-check {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: transparent;
+  font-weight: 950;
+  flex: 0 0 auto;
+  transition: background var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
+}
+
+.objective-bar.active .objective-check {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+  transform: scale(1.02);
+}
+
+.objective-main {
+  min-width: 0;
+}
+
+.objective-topline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.objective-icon {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: rgba(249, 115, 22, 0.11);
+  flex: 0 0 auto;
+}
+
+.objective-title {
+  font-size: 14px;
+  font-weight: 950;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.objective-desc {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.objective-meta {
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+  min-width: 74px;
+}
+
+.objective-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--black);
+  color: white;
+  font-size: 11px;
+  font-weight: 950;
+  letter-spacing: 0.02em;
+}
+
+.objective-progress {
+  width: 70px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.24);
+  overflow: hidden;
+}
+
+.objective-progress span {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--black));
+  transition: width 500ms ease;
+}
+
+.objective-tip {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(249, 115, 22, 0.08);
+  border: 1px dashed rgba(249, 115, 22, 0.34);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+html[data-theme="dark"] .objective-badge {
+  background: var(--primary);
+  color: var(--black);
+}
+
+/* ============================================================
+   12 QUIZ HEADER
+   ============================================================ */
+.quiz-shell {
+  display: grid;
+  gap: 18px;
+}
+
+.progress-panel {
+  position: sticky;
+  top: 76px;
+  z-index: 20;
+  background: var(--surface);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.progress-line {
+  height: 12px;
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-line-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--black));
+  transition: width 420ms ease;
+}
+
+.quiz-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.meta-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.badge-primary {
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  border-color: rgba(249, 115, 22, 0.26);
+}
+
+.badge-green {
+  color: #166534;
+  background: var(--green-soft);
+  border-color: rgba(34, 197, 94, 0.30);
+}
+
+.badge-red {
+  color: #991b1b;
+  background: var(--red-soft);
+  border-color: rgba(239, 68, 68, 0.28);
+}
+
+/* ============================================================
+   13 QUESTION CARD
+   ============================================================ */
+.question-card {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  padding: clamp(20px, 4vw, 38px);
+  display: grid;
+  gap: 22px;
+  animation: questionPop 260ms var(--transition-bounce) both;
+}
+
+@keyframes questionPop {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.question-tag {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border: 1px solid rgba(249, 115, 22, 0.24);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 950;
+}
+
+.question-title {
+  font-size: clamp(22px, 3vw, 32px);
+  line-height: 1.18;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.question-subtext {
+  color: var(--text-muted);
+  margin-top: -12px;
+}
+
+.options {
+  display: grid;
+  gap: 12px;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface-strong);
+  border-radius: 18px;
+  padding: 15px 16px;
+  transition: transform var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.option:hover {
+  transform: translateX(6px);
+  border-color: rgba(249, 115, 22, 0.52);
+  background: var(--primary-soft);
+}
+
+.option.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.option.correct {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.option.wrong {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+.option-letter {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-weight: 950;
+  background: var(--grey-200);
+  color: var(--grey-700);
+}
+
+.option.correct .option-letter {
+  background: var(--green);
+  color: white;
+}
+
+.option.wrong .option-letter {
+  background: var(--red);
+  color: white;
+}
+
+.option.selected .option-letter {
+  background: var(--primary);
+  color: white;
+}
+
+.option-text {
+  font-weight: 700;
+}
+
+/* ============================================================
+   14 YES NO
+   ============================================================ */
+.yesno-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.yesno-btn {
+  min-height: 130px;
+  border-radius: 24px;
+  border: 2px solid var(--border);
+  background: var(--surface-strong);
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  padding: 20px;
+  font-size: 24px;
+  font-weight: 950;
+  transition: transform var(--transition-bounce), border-color var(--transition), background var(--transition);
+}
+
+.yesno-btn:hover {
+  transform: scale(1.02);
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.yesno-btn .emoji {
+  display: block;
+  font-size: 42px;
+}
+
+/* ============================================================
+   15 MATCHING
+   ============================================================ */
+.match-grid {
+  display: grid;
+  grid-template-columns: minmax(160px, 0.75fr) minmax(220px, 1.25fr);
+  gap: 12px;
+}
+
+@media (max-width: 700px) {
+  .match-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.match-row {
+  display: contents;
+}
+
+.match-left {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-weight: 950;
+}
+
+.match-select {
+  min-height: 56px;
+  width: 100%;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--surface-strong);
+  color: var(--text);
+  padding: 10px 12px;
+  outline: none;
+}
+
+.match-select:focus {
+  border-color: var(--primary);
+}
+
+/* ============================================================
+   16 MULTI SELECT
+   ============================================================ */
+.multi-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.multi-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface-strong);
+  padding: 14px 16px;
+  transition: transform var(--transition), background var(--transition), border-color var(--transition);
+}
+
+.multi-option:hover {
+  transform: translateX(5px);
+  background: var(--primary-soft);
+  border-color: rgba(249, 115, 22, 0.45);
+}
+
+.multi-option input {
+  accent-color: var(--primary);
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+}
+
+.multi-option.correct {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.multi-option.wrong {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+/* ============================================================
+   17 ORDER TASK
+   ============================================================ */
+.order-list {
+  display: grid;
+  gap: 10px;
+}
+
+.order-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface-strong);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 13px 14px;
+  cursor: grab;
+  user-select: none;
+  transition: transform var(--transition), border-color var(--transition), opacity var(--transition);
+}
+
+.order-item:hover {
+  transform: translateX(5px);
+  border-color: var(--primary);
+}
+
+.order-item.dragging {
+  opacity: 0.45;
+}
+
+.order-handle {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-weight: 950;
+  flex: 0 0 auto;
+}
+
+.order-item.correct {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.order-item.wrong {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+/* ============================================================
+   18 PROFILE DRAG TASK
+   ============================================================ */
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 0.9fr) minmax(300px, 1.1fr);
+  gap: 18px;
+}
+
+@media (max-width: 850px) {
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.drag-bank,
+.bucket-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.drag-chip {
+  border: 2px solid var(--border);
+  background: var(--surface-strong);
+  border-radius: 16px;
+  padding: 12px 13px;
+  font-weight: 750;
+  cursor: grab;
+  user-select: none;
+  transition: transform var(--transition), opacity var(--transition), border-color var(--transition);
+}
+
+.drag-chip:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+
+.drag-chip.dragging {
+  opacity: 0.42;
+}
+
+.bucket {
+  min-height: 120px;
+  border: 2px dashed var(--border-strong);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.36);
+  padding: 14px;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+
+.bucket.over {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.bucket-title {
+  font-weight: 950;
+  color: var(--primary-dark);
+}
+
+.bucket .drag-chip {
+  font-size: 14px;
+  background: var(--surface-strong);
+}
+
+.drag-chip.correct {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.drag-chip.wrong {
+  border-color: var(--red);
+  background: var(--red-soft);
+}
+
+/* ============================================================
+   19 KEYWORD TASK
+   ============================================================ */
+.keyword-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.keyword-hints {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.keyword-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-weight: 850;
+  font-size: 12px;
+}
+
+.keyword-pill.hit {
+  background: var(--green-soft);
+  color: #166534;
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+/* ============================================================
+   20 FEEDBACK
+   ============================================================ */
+.feedback {
+  display: none;
+  border-radius: 20px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface-strong);
+}
+
+.feedback.show {
+  display: block;
+  animation: screenIn 220ms var(--transition-bounce) both;
+}
+
+.feedback.correct {
+  background: var(--green-soft);
+  border-color: rgba(34, 197, 94, 0.34);
+}
+
+.feedback.wrong {
+  background: var(--red-soft);
+  border-color: rgba(239, 68, 68, 0.34);
+}
+
+.feedback-title {
+  font-weight: 950;
+  font-size: 18px;
+}
+
+.feedback-text {
+  margin-top: 6px;
+}
+
+/* ============================================================
+   21 LEARNING CARDS
+   ============================================================ */
+.library-controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.search-wrap {
+  flex: 1 1 260px;
+}
+
+.knowledge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 900px) {
+  .knowledge-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .knowledge-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.knowledge-card {
+  min-height: 180px;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+.knowledge-card::after {
+  content: attr(data-icon);
+  position: absolute;
+  right: 12px;
+  bottom: -10px;
+  font-size: 70px;
+  opacity: 0.10;
+}
+
+.knowledge-tag {
+  width: fit-content;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 950;
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+  border-radius: 999px;
+  padding: 4px 8px;
+}
+
+/* ============================================================
+   22 RESULTS
+   ============================================================ */
+.result-hero {
+  text-align: center;
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+}
+
+.result-score {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    conic-gradient(var(--primary) var(--score-deg, 0deg), rgba(148, 163, 184, 0.25) 0),
+    var(--surface-strong);
+  box-shadow: var(--shadow-lg);
+  position: relative;
+}
+
+.result-score::before {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border-radius: 50%;
+  background: var(--surface-strong);
+}
+
+.result-score span {
+  position: relative;
+  z-index: 1;
+  font-size: 42px;
+  font-weight: 950;
+}
+
+.breakdown-list {
+  display: grid;
+  gap: 10px;
+}
+
+.breakdown-row {
+  display: grid;
+  grid-template-columns: 150px 1fr 70px;
+  gap: 12px;
+  align-items: center;
+}
+
+@media (max-width: 600px) {
+  .breakdown-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   23 MODAL
+   ============================================================ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(15, 10, 6, 0.58);
+  display: none;
+  place-items: center;
+  padding: 20px;
+}
+
+.modal-backdrop.show {
+  display: grid;
+}
+
+.modal {
+  width: min(720px, 100%);
+  max-height: min(720px, calc(100vh - 40px));
+  overflow: auto;
+  background: var(--surface-strong);
+  color: var(--text);
+  border-radius: 28px;
+  box-shadow: var(--shadow-lg);
+  padding: 24px;
+  border: 1px solid var(--border);
+  animation: modalIn 240ms var(--transition-bounce) both;
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ============================================================
+   24 TOAST
+   ============================================================ */
+.toast {
+  position: fixed;
+  z-index: 150;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%) translateY(20px);
+  opacity: 0;
+  pointer-events: none;
+  background: var(--black);
+  color: white;
+  border-radius: 999px;
+  padding: 12px 16px;
+  font-weight: 900;
+  box-shadow: var(--shadow-lg);
+  transition: opacity var(--transition), transform var(--transition);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ============================================================
+   25 UTILITIES
+   ============================================================ */
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mt-20 { margin-top: 20px; }
+.mt-28 { margin-top: 28px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.hidden { display: none !important; }
+.center { text-align: center; }
+.full { width: 100%; }
+.small { font-size: 13px; }
+.bold { font-weight: 900; }
+.no-select { user-select: none; }
+
+/* ============================================================
+   26 PRINT
+   ============================================================ */
+@media print {
+  .topbar,
+  .button-row,
+  .bg-board,
+  .bg-glow-one,
+  .bg-glow-two,
+  .bg-glow-three {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  .screen {
+    display: block !important;
+    min-height: auto;
+  }
+  .card,
+  .question-card {
+    box-shadow: none;
+    border: 1px solid #ddd;
+  }
+}
+
+
+/* ============================================================
+   26 UPDATE V3: FARBSPIEL, MEMORY, EASTER-EGG-SCHACH
+   ============================================================ */
+:root {
+  --primary-glow: rgba(249, 115, 22, 0.22);
+  --secondary-glow: rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme="forest"] {
+  --primary: #16a34a;
+  --primary-dark: #14532d;
+  --primary-soft: #dcfce7;
+  --accent: #0f172a;
+  --bg: #f0fdf4;
+  --bg-soft: #ecfeff;
+  --primary-glow: rgba(22, 163, 74, 0.22);
+  --secondary-glow: rgba(20, 83, 45, 0.10);
+}
+
+html[data-theme="violet"] {
+  --primary: #7c3aed;
+  --primary-dark: #4c1d95;
+  --primary-soft: #ede9fe;
+  --accent: #111827;
+  --bg: #faf5ff;
+  --bg-soft: #f8fafc;
+  --primary-glow: rgba(124, 58, 237, 0.22);
+  --secondary-glow: rgba(76, 29, 149, 0.12);
+}
+
+html[data-theme="ice"] {
+  --primary: #0ea5e9;
+  --primary-dark: #075985;
+  --primary-soft: #e0f2fe;
+  --accent: #0f172a;
+  --bg: #f0f9ff;
+  --bg-soft: #f8fafc;
+  --primary-glow: rgba(14, 165, 233, 0.20);
+  --secondary-glow: rgba(7, 89, 133, 0.10);
+}
+
+html[data-theme="rose"] {
+  --primary: #e11d48;
+  --primary-dark: #881337;
+  --primary-soft: #ffe4e6;
+  --accent: #111827;
+  --bg: #fff1f2;
+  --bg-soft: #fff7ed;
+  --primary-glow: rgba(225, 29, 72, 0.18);
+  --secondary-glow: rgba(136, 19, 55, 0.10);
+}
+
+html[data-theme="custom"] {
+  --primary-soft: rgba(249, 115, 22, 0.15);
+}
+
+body {
+  background:
+    radial-gradient(circle at top left, var(--primary-glow), transparent 30rem),
+    radial-gradient(circle at bottom right, var(--secondary-glow), transparent 34rem),
+    linear-gradient(135deg, var(--bg), var(--bg-soft));
+}
+
+.color-control-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.color-control-panel::after {
+  content: "";
+  position: absolute;
+  width: 160px;
+  height: 160px;
+  right: -70px;
+  top: -70px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.theme-palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(116px, 1fr));
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.palette-swatch {
+  border: 2px solid var(--border);
+  background: var(--surface-strong);
+  color: var(--text);
+  border-radius: 16px;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 950;
+  transition: transform var(--transition), border-color var(--transition), background var(--transition), box-shadow var(--transition);
+}
+
+.palette-swatch:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.palette-swatch.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.palette-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 11px;
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,0.35), 0 6px 14px rgba(15,23,42,0.16);
+  flex: 0 0 auto;
+}
+
+.custom-color-row {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+  position: relative;
+  z-index: 1;
+}
+
+.custom-color-row input[type="color"] {
+  width: 52px;
+  height: 44px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-strong);
+  padding: 4px;
+  cursor: pointer;
+}
+
+.game-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  border-radius: 999px;
+  padding: 6px 10px;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  font-weight: 950;
+  font-size: 12px;
+}
+
+.memory-header-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 18px;
+}
+
+@media (max-width: 820px) {
+  .memory-header-grid { grid-template-columns: 1fr; }
+}
+
+.memory-score-panel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.memory-score-box {
+  border-radius: 18px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  padding: 14px;
+  text-align: center;
+}
+
+.memory-score-box strong {
+  display: block;
+  color: var(--primary);
+  font-size: 26px;
+  line-height: 1;
+}
+
+
+.info-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.website-info-card {
+  background:
+    linear-gradient(135deg, rgba(249, 115, 22, 0.10), rgba(15, 23, 42, 0.03)),
+    var(--card);
+}
+
+.memory-score-box span {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 850;
+}
+
+.memory-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .memory-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  .memory-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.memory-card {
+  min-height: 118px;
+  border: none;
+  border-radius: 22px;
+  background: transparent;
+  perspective: 900px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.memory-inner {
+  position: relative;
+  height: 100%;
+  min-height: 118px;
+  transform-style: preserve-3d;
+  transition: transform 360ms var(--transition-bounce);
+}
+
+.memory-card.flipped .memory-inner,
+.memory-card.matched .memory-inner {
+  transform: rotateY(180deg);
+}
+
+.memory-front,
+.memory-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  padding: 14px;
+  backface-visibility: hidden;
+  border: 2px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.memory-front {
+  background:
+    linear-gradient(135deg, rgba(15, 10, 6, 0.95), rgba(15, 23, 42, 0.92)),
+    repeating-linear-gradient(45deg, transparent 0 12px, rgba(255,255,255,0.06) 12px 24px);
+  color: white;
+  font-size: 34px;
+}
+
+.memory-back {
+  transform: rotateY(180deg);
+  background: var(--surface-strong);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 850;
+  line-height: 1.35;
+}
+
+.memory-card.term .memory-back {
+  color: var(--primary-dark);
+  background: var(--primary-soft);
+}
+
+.memory-card.matched .memory-back {
+  border-color: var(--success, #22c55e);
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.14);
+}
+
+.easter-cube {
+  position: fixed;
+  right: 22px;
+  bottom: 86px;
+  z-index: 140;
+  width: 66px;
+  height: 66px;
+  display: none;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  filter: drop-shadow(0 18px 28px rgba(0,0,0,0.34));
+}
+
+.easter-cube.show {
+  display: block;
+  animation: cubePop 600ms var(--transition-bounce) both, cubeFloat 2.6s ease-in-out infinite 700ms;
+}
+
+.easter-cube-core {
+  position: absolute;
+  inset: 8px;
+  border-radius: 17px;
+  background: linear-gradient(135deg, #020617, #111827 46%, #000000);
+  transform: rotate(8deg) skew(-4deg);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+}
+
+.easter-corner {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border-color: #f97316;
+  opacity: 0.95;
+}
+
+.easter-corner.tl { left: 0; top: 0; border-left: 3px solid; border-top: 3px solid; border-radius: 6px 0 0 0; }
+.easter-corner.tr { right: 0; top: 0; border-right: 3px solid; border-top: 3px solid; border-radius: 0 6px 0 0; }
+.easter-corner.bl { left: 0; bottom: 0; border-left: 3px solid; border-bottom: 3px solid; border-radius: 0 0 0 6px; }
+.easter-corner.br { right: 0; bottom: 0; border-right: 3px solid; border-bottom: 3px solid; border-radius: 0 0 6px 0; }
+
+@keyframes cubePop {
+  from { opacity: 0; transform: translateY(30px) scale(0.6) rotate(-18deg); }
+  to { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+@keyframes cubeFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(3deg); }
+}
+
+.chess-layout {
+  display: grid;
+  grid-template-columns: minmax(290px, 520px) minmax(260px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .chess-layout { grid-template-columns: 1fr; }
+}
+
+.opponent-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 720px) {
+  .opponent-grid { grid-template-columns: 1fr; }
+}
+
+.opponent-card {
+  border: 2px solid var(--border);
+  background: var(--surface-strong);
+  color: var(--text);
+  border-radius: 20px;
+  padding: 14px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform var(--transition), border-color var(--transition), background var(--transition);
+}
+
+.opponent-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+
+.opponent-card.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.opponent-card strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 950;
+}
+
+.opponent-card span {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.chess-board {
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  border-radius: 24px;
+  overflow: hidden;
+  border: 8px solid var(--black);
+  box-shadow: var(--shadow-lg);
+  background: var(--black);
+}
+
+.chess-square {
+  border: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(24px, 6vw, 44px);
+  line-height: 1;
+  cursor: pointer;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols", serif;
+  transition: transform var(--transition), box-shadow var(--transition), filter var(--transition);
+  position: relative;
+}
+
+.chess-square.light { background: #f8fafc; }
+.chess-square.dark { background: #fb923c; }
+html[data-theme="dark"] .chess-square.light { background: #e5e7eb; }
+html[data-theme="dark"] .chess-square.dark { background: #7c2d12; }
+
+.chess-square.selected {
+  outline: 4px solid #22c55e;
+  outline-offset: -4px;
+  z-index: 2;
+}
+
+.chess-square.legal::after {
+  content: "";
+  position: absolute;
+  width: 28%;
+  height: 28%;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.45);
+}
+
+.chess-square.capture::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  border: 4px solid rgba(239, 68, 68, 0.72);
+}
+
+.chess-square.last-move {
+  box-shadow: inset 0 0 0 999px rgba(250, 204, 21, 0.22);
+}
+
+.chess-side-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.chess-status {
+  border-radius: 20px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border);
+  padding: 16px;
+}
+
+.chess-log {
+  max-height: 300px;
+  overflow: auto;
+  display: grid;
+  gap: 8px;
+}
+
+.chess-log-entry {
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="bg-board"></div>
+  <div class="bg-glow-one"></div>
+  <div class="bg-glow-two"></div>
+  <div class="bg-glow-three"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="App.go('home')" role="button" tabindex="0" aria-label="Zur Startseite">
+        <div class="brand-mark">♞</div>
+        <div>
+          <div class="brand-title">Schachnovelle Lernwebsite</div>
+          <div class="brand-subtitle">Vollversion · Deutsch · Interaktiv</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-sm" onclick="App.go('home')">🏠 Home</button>
+        <button class="btn btn-sm" onclick="App.go('library')">📚 Lernkarten</button>
+        <button class="btn btn-sm" onclick="App.go('memory')">🧠 Memory</button>
+        <button class="btn btn-sm btn-soft" onclick="App.toggleTheme()">🎨 Design</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="screen-start" class="screen active">
+      <div class="container">
+        <div class="card-hero hero-layout">
+          <div class="hero-copy">
+            <span class="eyebrow">♟️ Prüfungsvorbereitung</span>
+            <h1 class="title-xl">Die Schachnovelle<br><span class="highlight">Übungs-App</span></h1>
+            <p class="lead">
+              Trainiere Begriffe, Figuren, Reihenfolge, Themen, Stefan Zweigs Leben und die Aktualität der Novelle.
+              Mit Ja/Nein-Fragen, Drag-&-Drop, Zuordnung, Schreibaufgaben und einem Prüfungsmodus.
+            </p>
+            <div class="grid-2">
+              <div class="form-row">
+                <label class="form-label" for="playerName">Dein Name</label>
+                <input id="playerName" class="input" placeholder="z. B. Jeremy" maxlength="32">
+              </div>
+              <div class="form-row">
+                <label class="form-label" for="questionAmount">Fragen pro Runde</label>
+                <select id="questionAmount" class="select">
+                  <option value="10">10 Fragen</option>
+                  <option value="15" selected>15 Fragen</option>
+                  <option value="20">20 Fragen</option>
+                  <option value="30">30 Fragen</option>
+                  <option value="999">Alle Fragen</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-3">
+              <label class="choice-card">
+                <input type="radio" name="difficulty" value="easy">
+                <div>
+                  <div class="choice-title">Einfach</div>
+                  <div class="choice-desc">Grundwissen</div>
+                </div>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="difficulty" value="medium" checked>
+                <div>
+                  <div class="choice-title">Mittel</div>
+                  <div class="choice-desc">Prüfungsnah</div>
+                </div>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="difficulty" value="hard">
+                <div>
+                  <div class="choice-title">Schwer</div>
+                  <div class="choice-desc">Challenge</div>
+                </div>
+              </label>
+            </div>
+            <div class="button-row">
+              <button class="btn btn-primary btn-lg" onclick="App.enter()">Starten 🚀</button>
+              <button class="btn btn-dark btn-lg" onclick="App.startQuiz('exam')">Prüfungsmodus ⏱️</button>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="floating-pill one">LZ 1–6</div>
+            <div class="floating-pill two">XP + Badges</div>
+            <div class="floating-pill three">Drag & Drop</div>
+            <div class="board-card" aria-hidden="true" id="heroBoard"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-home" class="screen">
+      <div class="container stack-lg">
+        <div class="card">
+          <div class="button-row" style="justify-content:space-between;">
+            <div>
+              <span class="eyebrow">Dashboard</span>
+              <h2 class="title-lg mt-12">Hallo <span id="helloName">Lernprofi</span> 👋</h2>
+              <p class="lead mt-8">Wähle unten kurz deine Lernziele aus oder starte direkt eine gemischte Runde.</p>
+            </div>
+            <div class="button-row">
+              <button class="btn btn-primary" onclick="App.startQuiz('practice')">Gemischt üben 🚀</button>
+              <button class="btn btn-dark" onclick="App.startQuiz('exam')">Prüfung simulieren</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card website-info-card">
+          <span class="eyebrow">🌐 Vollständige Lernwebsite</span>
+          <h3 class="title-md mt-12">Alles in einer Datei</h3>
+          <p class="text-muted mt-8">Diese Website läuft direkt im Browser: Lernziele wählen, Quiz starten, Lernkarten anschauen, Memory spielen und nach zwei Minuten das geheime Schachduell entdecken.</p>
+          <div class="info-chip-row mt-16">
+            <span class="badge badge-primary">Offline nutzbar</span>
+            <span class="badge">Responsive</span>
+            <span class="badge badge-green">Speichert Fortschritt</span>
+            <span class="badge">Farbspiel änderbar</span>
+          </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="card">
+          <div class="objective-toolbar">
+            <div>
+              <h3 class="title-md">Lernziele auswählen</h3>
+              <p class="text-muted">Tippe auf einen schmalen Balken, um ein Lernziel ein- oder auszuschalten.</p>
+            </div>
+            <div class="button-row">
+              <span class="objective-count-pill" id="objectiveCount">6 aktiv</span>
+              <button class="btn btn-sm btn-soft" onclick="App.toggleAllObjectives()">Alle an/aus</button>
+            </div>
+          </div>
+          <div id="objectiveGrid" class="objective-list mt-16"></div>
+          <div class="objective-tip">Tipp: Für eine echte Prüfungsvorbereitung am besten zuerst alle Lernziele aktiv lassen und danach gezielt die schwachen Themen üben.</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="title-md">Schnelltraining</h3>
+            <p class="text-muted mt-8">Kurze Runde mit sofortigem Feedback.</p>
+            <div class="button-row mt-16">
+              <button class="btn btn-primary" onclick="App.startQuiz('practice')">Loslegen</button>
+              <button class="btn" onclick="App.startQuiz('speed')">Speedrunde</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3 class="title-md">Lernkarten</h3>
+            <p class="text-muted mt-8">Begriffe, Figuren und Themen schnell anschauen.</p>
+            <div class="button-row mt-16">
+              <button class="btn btn-dark" onclick="App.go('library')">Öffnen</button>
+              <button class="btn" onclick="App.openRandomCard()">Zufallskarte</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-library" class="screen">
+      <div class="container stack-lg">
+        <div class="card">
+          <span class="eyebrow">Lernmodus</span>
+          <h2 class="title-lg mt-12">Lernkarten</h2>
+          <p class="lead mt-8">Hier findest du kurze Erklärungen zu allen wichtigen Prüfungsinhalten.</p>
+          <div class="library-controls mt-16">
+            <div class="search-wrap">
+              <input id="librarySearch" class="input" placeholder="Suche: Dr. B., Isolation, Gestapo ..." oninput="App.renderLibrary()">
+            </div>
+            <button class="btn btn-primary" onclick="App.openRandomCard()">Zufallskarte</button>
+          </div>
+        </div>
+        <div id="knowledgeGrid" class="knowledge-grid"></div>
+      </div>
+    </section>
+
+    <section id="screen-quiz" class="screen">
+      <div class="container-narrow quiz-shell">
+        <div class="progress-panel">
+          <div class="quiz-meta">
+            <div class="meta-badges">
+              <span class="badge badge-primary" id="modeBadge">Training</span>
+              <span class="badge" id="counterBadge">Frage 1/10</span>
+              <span class="badge badge-green" id="scoreBadge">0 Punkte</span>
+              <span class="badge" id="streakBadge">🔥 0 Serie</span>
+            </div>
+            <div class="button-row">
+              <button class="btn btn-sm" onclick="App.showHint()">💡 Tipp</button>
+              <button class="btn btn-sm btn-red" onclick="App.confirmExit()">Beenden</button>
+            </div>
+          </div>
+          <div class="progress-line">
+            <div class="progress-line-fill" id="quizProgress"></div>
+          </div>
+        </div>
+
+        <div id="questionCard" class="question-card"></div>
+
+        <div id="feedback" class="feedback"></div>
+
+        <div class="button-row" style="justify-content:space-between;">
+          <button class="btn" onclick="App.skipQuestion()">Überspringen</button>
+          <div class="button-row">
+            <button id="checkBtn" class="btn btn-primary" onclick="App.checkAnswer()">Antwort prüfen</button>
+            <button id="nextBtn" class="btn btn-dark hidden" onclick="App.nextQuestion()">Weiter</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-results" class="screen">
+      <div class="container-narrow stack-lg">
+        <div class="card result-hero">
+          <span class="eyebrow">Auswertung</span>
+          <div class="result-score" id="resultScoreCircle"><span id="resultPercent">0%</span></div>
+          <h2 class="title-lg" id="resultTitle">Runde beendet</h2>
+          <p class="lead center" id="resultText">Hier steht gleich deine Auswertung.</p>
+          <div class="button-row">
+            <button class="btn btn-primary" onclick="App.startQuiz('practice')">Nochmals üben</button>
+            <button class="btn btn-dark" onclick="App.go('home')">Zur Übersicht</button>
+            <button class="btn" onclick="App.go('library')">Lernkarten anschauen</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="title-md">Lernziel-Auswertung</h3>
+          <div class="breakdown-list mt-16" id="breakdownList"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="title-md">Falsche oder übersprungene Fragen</h3>
+          <div id="mistakeList" class="stack mt-16"></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="screen-memory" class="screen">
+      <div class="container stack-lg">
+        <div class="memory-header-grid">
+          <div class="card">
+            <span class="eyebrow">🧠 Spielmodus</span>
+            <h2 class="title-lg mt-12">Schachnovelle Memory</h2>
+            <p class="lead mt-8">Finde die Paare: Begriff + Erklärung, Figur + Eigenschaft oder Thema + Bedeutung.</p>
+            <div class="button-row mt-16">
+              <button class="btn btn-primary" onclick="App.startMemoryGame('normal')">Neu mischen</button>
+              <button class="btn" onclick="App.startMemoryGame('hard')">Mehr Karten</button>
+              <button class="btn btn-dark" onclick="App.go('home')">Zurück</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3 class="title-md">Punkte</h3>
+            <div class="memory-score-panel mt-16">
+              <div class="memory-score-box"><strong id="memoryMoves">0</strong><span>Züge</span></div>
+              <div class="memory-score-box"><strong id="memoryMatches">0</strong><span>Paare</span></div>
+              <div class="memory-score-box"><strong id="memoryTime">0s</strong><span>Zeit</span></div>
+            </div>
+          </div>
+        </div>
+        <div id="memoryBoard" class="memory-board"></div>
+      </div>
+    </section>
+
+    <section id="screen-chess" class="screen">
+      <div class="container stack-lg">
+        <div class="card">
+          <span class="eyebrow">♟️ Easter Egg</span>
+          <h2 class="title-lg mt-12">Geheimes Schachduell</h2>
+          <p class="lead mt-8">Wähle eine Figur aus der Novelle als Gegner. Du spielst Weiss. Klicke zuerst eine Figur und dann ein Zielfeld.</p>
+          <p class="text-muted mt-8 small">Mini-Schach: Die wichtigsten Zugregeln funktionieren. Rochade, en passant und echtes Schachmatt sind für dieses Easter Egg bewusst vereinfacht.</p>
+        </div>
+
+        <div id="opponentGrid" class="opponent-grid"></div>
+
+        <div class="chess-layout">
+          <div id="chessBoard" class="chess-board" aria-label="Schachbrett"></div>
+          <div class="chess-side-panel">
+            <div class="chess-status">
+              <div class="game-pill" id="chessOpponentPill">Gegner: –</div>
+              <h3 class="title-md mt-12" id="chessStatusTitle">Bereit?</h3>
+              <p class="text-muted mt-8" id="chessStatusText">Starte ein Duell gegen einen Charakter.</p>
+              <div class="button-row mt-16">
+                <button class="btn btn-primary" onclick="App.restartChess()">Neue Partie</button>
+                <button class="btn" onclick="App.go('home')">Zur Übersicht</button>
+              </div>
+            </div>
+            <div class="chess-status">
+              <h3 class="title-md">Zug-Protokoll</h3>
+              <div id="chessLog" class="chess-log mt-12"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="modalBackdrop" class="modal-backdrop" onclick="App.closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="button-row" style="justify-content:space-between;">
+        <span class="eyebrow" id="modalTag">Karte</span>
+        <button class="btn btn-sm" onclick="App.closeModal()">✕</button>
+      </div>
+      <h2 class="title-md mt-16" id="modalTitle">Titel</h2>
+      <p class="lead mt-12" id="modalText">Text</p>
+      <div class="button-row mt-20">
+        <button class="btn btn-primary" onclick="App.openRandomCard()">Nächste Zufallskarte</button>
+        <button class="btn" onclick="App.closeModal()">Schliessen</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <button id="easterCube" class="easter-cube" onclick="App.openEasterChess()" type="button" aria-label="Geheimes Schach-Easter-Egg öffnen">
+    <span class="easter-cube-core"></span>
+    <span class="easter-corner tl"></span>
+    <span class="easter-corner tr"></span>
+    <span class="easter-corner bl"></span>
+    <span class="easter-corner br"></span>
+  </button>
+
+  <div id="toast" class="toast">Gespeichert</div>
+</div>
+
+<script>
+/* ============================================================
+   SCHACHNOVELLE VOLLSTÄNDIGE LERNWEBSITE JAVASCRIPT
+   ============================================================ */
+
+/* ============================================================
+   01 DATA
+   ============================================================ */
+const APP_DATA = {
+  "learningObjectives": [
+    {
+      "id": "lz1",
+      "title": "Begriffe erklären",
+      "desc": "Simultanpartie, Remis, Gestapo, Monotonie, Schizophrenie und Trauma sicher kennen.",
+      "icon": "🧠"
+    },
+    {
+      "id": "lz2",
+      "title": "Figuren beschreiben",
+      "desc": "Ich-Erzähler, Mirko Czentovic, Dr. B. und McConnor mit passenden Merkmalen beschreiben.",
+      "icon": "🎭"
+    },
+    {
+      "id": "lz3",
+      "title": "Handlung ordnen",
+      "desc": "Die wichtigsten Situationen der Geschichte in die richtige Reihenfolge bringen.",
+      "icon": "🧩"
+    },
+    {
+      "id": "lz4",
+      "title": "Themen erkennen",
+      "desc": "Isolation, Psyche, Sucht, Schach, Folter und Krieg aufzählen und erklären.",
+      "icon": "♟️"
+    },
+    {
+      "id": "lz5",
+      "title": "Stefan Zweig verbinden",
+      "desc": "Zweigs Leben, Exil, Pazifismus und Ideen mit der Schachnovelle verbinden.",
+      "icon": "✍️"
+    },
+    {
+      "id": "lz6",
+      "title": "Aktualität begründen",
+      "desc": "Erklären, warum die Schachnovelle auch heute noch aktuell ist.",
+      "icon": "🌍"
+    }
+  ],
+  "glossary": {
+    "Simultanpartie": "Ein starker Spieler spielt gleichzeitig gegen mehrere Gegner.",
+    "Remis": "Ein Unentschieden im Schach.",
+    "Gestapo": "Die geheime Staatspolizei der Nationalsozialisten; sie verfolgte politische Gegner.",
+    "Monotonie": "Eintönigkeit; alles bleibt gleich und es gibt kaum Abwechslung.",
+    "Trauma": "Eine starke seelische Verletzung durch ein schlimmes Erlebnis.",
+    "Schizophrenie": "Eine schwere psychische Erkrankung; im Lernziel steht sie als Begriff für die gefährliche Spaltung/Überlastung von Dr. B.s Denken."
+  },
+  "characters": {
+    "Ich-Erzähler": {
+      "short": "namenloser Beobachter",
+      "traits": [
+        "gebildet",
+        "neugierig",
+        "mitfühlend",
+        "berichtet die Handlung",
+        "hilft Dr. B."
+      ],
+      "text": "Der Ich-Erzähler bleibt namenlos. Er beobachtet, fragt nach und erzählt dem Leser die Ereignisse auf dem Schiff."
+    },
+    "Mirko Czentovic": {
+      "short": "amtierender Schachweltmeister",
+      "traits": [
+        "ungebildet",
+        "gefühlskalt",
+        "arrogant",
+        "geldgierig",
+        "strategisch genau",
+        "einseitig begabt"
+      ],
+      "text": "Czentovic stammt aus einfachen Verhältnissen und ist im Schach außergewöhnlich stark, wirkt aber menschlich kühl und überheblich."
+    },
+    "Dr. B.": {
+      "short": "gebildeter Anwalt und Opfer der Gestapo",
+      "traits": [
+        "gebildet",
+        "höflich",
+        "sensibel",
+        "traumatisiert",
+        "schachbesessen",
+        "psychisch gefährdet"
+      ],
+      "text": "Dr. B. überlebt psychische Folter in Isolationshaft, indem er Schach im Kopf spielt. Genau das wird später gefährlich für ihn."
+    },
+    "McConnor": {
+      "short": "reicher schottischer Geschäftsmann",
+      "traits": [
+        "ehrgeizig",
+        "stur",
+        "kann schlecht verlieren",
+        "bezahlt für eine Partie",
+        "kein Meisterspieler"
+      ],
+      "text": "McConnor will unbedingt gegen Czentovic gewinnen. Sein Ehrgeiz bringt die Partie auf dem Schiff in Gang."
+    }
+  },
+  "plotSteps": [
+    "Der Ich-Erzähler fährt mit dem Schiff nach Südamerika.",
+    "Auf dem Schiff ist auch Mirko Czentovic, der Schachweltmeister.",
+    "Einige Passagiere spielen gegen Czentovic und verlieren fast.",
+    "Dr. B. hilft plötzlich und rettet ein Unentschieden.",
+    "Der Erzähler spricht mit Dr. B.",
+    "Dr. B. erzählt von seiner Gefangenschaft durch die Gestapo.",
+    "In der Einzelhaft findet Dr. B. ein Schachbuch.",
+    "Er lernt viele Schachpartien auswendig und spielt sie im Kopf nach.",
+    "Durch die Isolation und das Dauerschach wird er fast verrückt.",
+    "Dr. B. wird aus der Haft entlassen.",
+    "Auf dem Schiff spielt Dr. B. gegen Czentovic und gewinnt zuerst.",
+    "In der zweiten Partie wird Dr. B. wieder nervös und verwirrt.",
+    "Der Erzähler merkt, dass Schach ihm schadet, und hält ihn vom Weiterspielen ab."
+  ],
+  "themes": {
+    "Isolation": "Dr. B. wird nicht körperlich geprügelt, sondern durch Einsamkeit und völlige Abwechslungslosigkeit psychisch zerstört.",
+    "Psyche": "Die Novelle zeigt, wie stark die menschliche Psyche durch Druck, Angst und Einsamkeit beschädigt werden kann.",
+    "Sucht": "Dr. B. entwickelt eine gefährliche Besessenheit vom Schach.",
+    "Schach": "Schach ist Rettung und Gefahr zugleich: Es lenkt Dr. B. ab, aber es zieht ihn wieder in seine Krise.",
+    "Folter": "Die Gestapo nutzt psychische Folter: keine Ablenkung, keine Menschen, keine Informationen.",
+    "Krieg": "Der Nationalsozialismus und der Zweite Weltkrieg bilden den historischen Hintergrund."
+  },
+  "zweigConnections": [
+    {
+      "name": "Exil",
+      "text": "Zweig musste vor dem Nationalsozialismus fliehen. Die Novelle zeigt die Gewalt einer Diktatur und das Gefühl von Heimatverlust."
+    },
+    {
+      "name": "Pazifismus",
+      "text": "Zweig war stark gegen Krieg eingestellt. Die Schachnovelle warnt vor politischer Gewalt, Fanatismus und Machtmissbrauch."
+    },
+    {
+      "name": "Psychologie",
+      "text": "Zweig interessiert sich für innere Zustände. Dr. B.s Denken, Angst und Zwang werden sehr genau dargestellt."
+    },
+    {
+      "name": "Brasilien",
+      "text": "Zweig lebte am Ende im Exil in Brasilien. Die Reise nach Südamerika passt zu dieser Erfahrung von Flucht und Fremde."
+    },
+    {
+      "name": "Europa-Verlust",
+      "text": "Zweig erlebte die Zerstörung seiner geistigen Heimat Europa. Dr. B. steht für Menschen, die von einer Diktatur entwurzelt werden."
+    }
+  ],
+  "currentRelevance": [
+    "Diktaturen kontrollieren und unterdrücken Menschen auch heute.",
+    "Machtmissbrauch und Extremismus bleiben gefährlich.",
+    "Isolation und Einsamkeit können psychisch stark belasten.",
+    "Viele Menschen fliehen in Hobbys, Games oder Social Media, wenn die Realität zu schwer wird.",
+    "Die Novelle zeigt, warum Menschenrechte, Freiheit und psychische Gesundheit wichtig sind."
+  ],
+  "knowledgeCards": [
+    {
+      "title": "Begriffe erklären",
+      "icon": "🧠",
+      "text": "Simultanpartie, Remis, Gestapo, Monotonie, Schizophrenie und Trauma sicher kennen.",
+      "tag": "LZ1"
+    },
+    {
+      "title": "Figuren beschreiben",
+      "icon": "🎭",
+      "text": "Ich-Erzähler, Mirko Czentovic, Dr. B. und McConnor mit passenden Merkmalen beschreiben.",
+      "tag": "LZ2"
+    },
+    {
+      "title": "Handlung ordnen",
+      "icon": "🧩",
+      "text": "Die wichtigsten Situationen der Geschichte in die richtige Reihenfolge bringen.",
+      "tag": "LZ3"
+    },
+    {
+      "title": "Themen erkennen",
+      "icon": "♟️",
+      "text": "Isolation, Psyche, Sucht, Schach, Folter und Krieg aufzählen und erklären.",
+      "tag": "LZ4"
+    },
+    {
+      "title": "Stefan Zweig verbinden",
+      "icon": "✍️",
+      "text": "Zweigs Leben, Exil, Pazifismus und Ideen mit der Schachnovelle verbinden.",
+      "tag": "LZ5"
+    },
+    {
+      "title": "Aktualität begründen",
+      "icon": "🌍",
+      "text": "Erklären, warum die Schachnovelle auch heute noch aktuell ist.",
+      "tag": "LZ6"
+    },
+    {
+      "title": "Simultanpartie",
+      "icon": "📘",
+      "text": "Ein starker Spieler spielt gleichzeitig gegen mehrere Gegner.",
+      "tag": "Begriff"
+    },
+    {
+      "title": "Remis",
+      "icon": "📘",
+      "text": "Ein Unentschieden im Schach.",
+      "tag": "Begriff"
+    },
+    {
+      "title": "Gestapo",
+      "icon": "📘",
+      "text": "Die geheime Staatspolizei der Nationalsozialisten; sie verfolgte politische Gegner.",
+      "tag": "Begriff"
+    },
+    {
+      "title": "Monotonie",
+      "icon": "📘",
+      "text": "Eintönigkeit; alles bleibt gleich und es gibt kaum Abwechslung.",
+      "tag": "Begriff"
+    },
+    {
+      "title": "Trauma",
+      "icon": "📘",
+      "text": "Eine starke seelische Verletzung durch ein schlimmes Erlebnis.",
+      "tag": "Begriff"
+    },
+    {
+      "title": "Schizophrenie",
+      "icon": "📘",
+      "text": "Eine schwere psychische Erkrankung; im Lernziel steht sie als Begriff für die gefährliche Spaltung/Überlastung von Dr. B.s Denken.",
+      "tag": "Begriff"
+    },
+    {
+      "title": "Ich-Erzähler",
+      "icon": "🎭",
+      "text": "Der Ich-Erzähler bleibt namenlos. Er beobachtet, fragt nach und erzählt dem Leser die Ereignisse auf dem Schiff.",
+      "tag": "Figur"
+    },
+    {
+      "title": "Mirko Czentovic",
+      "icon": "🎭",
+      "text": "Czentovic stammt aus einfachen Verhältnissen und ist im Schach außergewöhnlich stark, wirkt aber menschlich kühl und überheblich.",
+      "tag": "Figur"
+    },
+    {
+      "title": "Dr. B.",
+      "icon": "🎭",
+      "text": "Dr. B. überlebt psychische Folter in Isolationshaft, indem er Schach im Kopf spielt. Genau das wird später gefährlich für ihn.",
+      "tag": "Figur"
+    },
+    {
+      "title": "McConnor",
+      "icon": "🎭",
+      "text": "McConnor will unbedingt gegen Czentovic gewinnen. Sein Ehrgeiz bringt die Partie auf dem Schiff in Gang.",
+      "tag": "Figur"
+    },
+    {
+      "title": "Isolation",
+      "icon": "♟️",
+      "text": "Dr. B. wird nicht körperlich geprügelt, sondern durch Einsamkeit und völlige Abwechslungslosigkeit psychisch zerstört.",
+      "tag": "Thema"
+    },
+    {
+      "title": "Psyche",
+      "icon": "♟️",
+      "text": "Die Novelle zeigt, wie stark die menschliche Psyche durch Druck, Angst und Einsamkeit beschädigt werden kann.",
+      "tag": "Thema"
+    },
+    {
+      "title": "Sucht",
+      "icon": "♟️",
+      "text": "Dr. B. entwickelt eine gefährliche Besessenheit vom Schach.",
+      "tag": "Thema"
+    },
+    {
+      "title": "Schach",
+      "icon": "♟️",
+      "text": "Schach ist Rettung und Gefahr zugleich: Es lenkt Dr. B. ab, aber es zieht ihn wieder in seine Krise.",
+      "tag": "Thema"
+    },
+    {
+      "title": "Folter",
+      "icon": "♟️",
+      "text": "Die Gestapo nutzt psychische Folter: keine Ablenkung, keine Menschen, keine Informationen.",
+      "tag": "Thema"
+    },
+    {
+      "title": "Krieg",
+      "icon": "♟️",
+      "text": "Der Nationalsozialismus und der Zweite Weltkrieg bilden den historischen Hintergrund.",
+      "tag": "Thema"
+    },
+    {
+      "title": "Exil",
+      "icon": "✍️",
+      "text": "Zweig musste vor dem Nationalsozialismus fliehen. Die Novelle zeigt die Gewalt einer Diktatur und das Gefühl von Heimatverlust.",
+      "tag": "Zweig"
+    },
+    {
+      "title": "Pazifismus",
+      "icon": "✍️",
+      "text": "Zweig war stark gegen Krieg eingestellt. Die Schachnovelle warnt vor politischer Gewalt, Fanatismus und Machtmissbrauch.",
+      "tag": "Zweig"
+    },
+    {
+      "title": "Psychologie",
+      "icon": "✍️",
+      "text": "Zweig interessiert sich für innere Zustände. Dr. B.s Denken, Angst und Zwang werden sehr genau dargestellt.",
+      "tag": "Zweig"
+    },
+    {
+      "title": "Brasilien",
+      "icon": "✍️",
+      "text": "Zweig lebte am Ende im Exil in Brasilien. Die Reise nach Südamerika passt zu dieser Erfahrung von Flucht und Fremde.",
+      "tag": "Zweig"
+    },
+    {
+      "title": "Europa-Verlust",
+      "icon": "✍️",
+      "text": "Zweig erlebte die Zerstörung seiner geistigen Heimat Europa. Dr. B. steht für Menschen, die von einer Diktatur entwurzelt werden.",
+      "tag": "Zweig"
+    }
+  ],
+  "questions": [
+    {
+      "id": "lz1_def_1",
+      "lz": "lz1",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Was bedeutet «Simultanpartie»?",
+      "subtext": "Wähle die beste Erklärung.",
+      "options": [
+        "Eintönigkeit; alles bleibt gleich und es gibt kaum Abwechslung.",
+        "Die geheime Staatspolizei der Nationalsozialisten; sie verfolgte politische Gegner.",
+        "Eine schwere psychische Erkrankung; im Lernziel steht sie als Begriff für die gefährliche Spaltung/Überlastung von Dr. B.s Denken.",
+        "Ein starker Spieler spielt gleichzeitig gegen mehrere Gegner."
+      ],
+      "correct": 3,
+      "explanation": "«Simultanpartie» bedeutet: Ein starker Spieler spielt gleichzeitig gegen mehrere Gegner.",
+      "points": 1
+    },
+    {
+      "id": "lz1_def_2",
+      "lz": "lz1",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Was bedeutet «Remis»?",
+      "subtext": "Wähle die beste Erklärung.",
+      "options": [
+        "Ein Unentschieden im Schach.",
+        "Eine schwere psychische Erkrankung; im Lernziel steht sie als Begriff für die gefährliche Spaltung/Überlastung von Dr. B.s Denken.",
+        "Eintönigkeit; alles bleibt gleich und es gibt kaum Abwechslung.",
+        "Die geheime Staatspolizei der Nationalsozialisten; sie verfolgte politische Gegner."
+      ],
+      "correct": 0,
+      "explanation": "«Remis» bedeutet: Ein Unentschieden im Schach.",
+      "points": 1
+    },
+    {
+      "id": "lz1_def_3",
+      "lz": "lz1",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Was bedeutet «Gestapo»?",
+      "subtext": "Wähle die beste Erklärung.",
+      "options": [
+        "Die geheime Staatspolizei der Nationalsozialisten; sie verfolgte politische Gegner.",
+        "Eintönigkeit; alles bleibt gleich und es gibt kaum Abwechslung.",
+        "Ein Unentschieden im Schach.",
+        "Eine starke seelische Verletzung durch ein schlimmes Erlebnis."
+      ],
+      "correct": 0,
+      "explanation": "«Gestapo» bedeutet: Die geheime Staatspolizei der Nationalsozialisten; sie verfolgte politische Gegner.",
+      "points": 1
+    },
+    {
+      "id": "lz1_def_4",
+      "lz": "lz1",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Was bedeutet «Monotonie»?",
+      "subtext": "Wähle die beste Erklärung.",
+      "options": [
+        "Eintönigkeit; alles bleibt gleich und es gibt kaum Abwechslung.",
+        "Ein Unentschieden im Schach.",
+        "Eine starke seelische Verletzung durch ein schlimmes Erlebnis.",
+        "Ein starker Spieler spielt gleichzeitig gegen mehrere Gegner."
+      ],
+      "correct": 0,
+      "explanation": "«Monotonie» bedeutet: Eintönigkeit; alles bleibt gleich und es gibt kaum Abwechslung.",
+      "points": 1
+    },
+    {
+      "id": "lz1_def_5",
+      "lz": "lz1",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Was bedeutet «Trauma»?",
+      "subtext": "Wähle die beste Erklärung.",
+      "options": [
+        "Die geheime Staatspolizei der Nationalsozialisten; sie verfolgte politische Gegner.",
+        "Ein Unentschieden im Schach.",
+        "Eine starke seelische Verletzung durch ein schlimmes Erlebnis.",
+        "Ein starker Spieler spielt gleichzeitig gegen mehrere Gegner."
+      ],
+      "correct": 2,
+      "explanation": "«Trauma» bedeutet: Eine starke seelische Verletzung durch ein schlimmes Erlebnis.",
+      "points": 1
+    },
+    {
+      "id": "lz1_def_6",
+      "lz": "lz1",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Was bedeutet «Schizophrenie»?",
+      "subtext": "Wähle die beste Erklärung.",
+      "options": [
+        "Ein Unentschieden im Schach.",
+        "Eintönigkeit; alles bleibt gleich und es gibt kaum Abwechslung.",
+        "Eine starke seelische Verletzung durch ein schlimmes Erlebnis.",
+        "Eine schwere psychische Erkrankung; im Lernziel steht sie als Begriff für die gefährliche Spaltung/Überlastung von Dr. B.s Denken."
+      ],
+      "correct": 3,
+      "explanation": "«Schizophrenie» bedeutet: Eine schwere psychische Erkrankung; im Lernziel steht sie als Begriff für die gefährliche Spaltung/Überlastung von Dr. B.s Denken.",
+      "points": 1
+    },
+    {
+      "id": "lz1_tf_1",
+      "lz": "lz1",
+      "difficulty": "easy",
+      "type": "tf",
+      "question": "Eine Simultanpartie bedeutet, dass ein Spieler gleichzeitig gegen mehrere Gegner spielt.",
+      "correct": true,
+      "explanation": "Simultanpartie = mehrere Partien gleichzeitig.",
+      "points": 1
+    },
+    {
+      "id": "lz1_tf_2",
+      "lz": "lz1",
+      "difficulty": "easy",
+      "type": "tf",
+      "question": "Ein Remis ist ein klarer Sieg.",
+      "correct": false,
+      "explanation": "Remis bedeutet Unentschieden.",
+      "points": 1
+    },
+    {
+      "id": "lz1_tf_3",
+      "lz": "lz1",
+      "difficulty": "easy",
+      "type": "tf",
+      "question": "Die Gestapo war eine geheime Staatspolizei der Nationalsozialisten.",
+      "correct": true,
+      "explanation": "Die Gestapo verfolgte politische Gegner und setzte Terror ein.",
+      "points": 1
+    },
+    {
+      "id": "lz1_tf_4",
+      "lz": "lz1",
+      "difficulty": "easy",
+      "type": "tf",
+      "question": "Monotonie bedeutet, dass ständig etwas Neues und Spannendes passiert.",
+      "correct": false,
+      "explanation": "Monotonie bedeutet Eintönigkeit.",
+      "points": 1
+    },
+    {
+      "id": "lz1_tf_5",
+      "lz": "lz1",
+      "difficulty": "easy",
+      "type": "tf",
+      "question": "Ein Trauma kann nach einem sehr schlimmen Erlebnis entstehen.",
+      "correct": true,
+      "explanation": "Trauma = seelische Verletzung.",
+      "points": 1
+    },
+    {
+      "id": "lz1_tf_6",
+      "lz": "lz1",
+      "difficulty": "easy",
+      "type": "tf",
+      "question": "Schizophrenie ist nur ein anderes Wort für gute Konzentration.",
+      "correct": false,
+      "explanation": "Schizophrenie ist eine schwere psychische Erkrankung, nicht Konzentration.",
+      "points": 1
+    },
+    {
+      "id": "lz1_match_1",
+      "lz": "lz1",
+      "difficulty": "medium",
+      "type": "match",
+      "question": "Ordne die Begriffe den richtigen Erklärungen zu.",
+      "pairs": [
+        {
+          "left": "Simultanpartie",
+          "right": "Ein starker Spieler spielt gleichzeitig gegen mehrere Gegner."
+        },
+        {
+          "left": "Remis",
+          "right": "Ein Unentschieden im Schach."
+        },
+        {
+          "left": "Gestapo",
+          "right": "Die geheime Staatspolizei der Nationalsozialisten; sie verfolgte politische Gegner."
+        },
+        {
+          "left": "Monotonie",
+          "right": "Eintönigkeit; alles bleibt gleich und es gibt kaum Abwechslung."
+        },
+        {
+          "left": "Trauma",
+          "right": "Eine starke seelische Verletzung durch ein schlimmes Erlebnis."
+        },
+        {
+          "left": "Schizophrenie",
+          "right": "Eine schwere psychische Erkrankung; im Lernziel steht sie als Begriff für die gefährliche Spaltung/Überlastung von Dr. B.s Denken."
+        }
+      ],
+      "explanation": "Alle Grundbegriffe aus Lernziel 1 müssen kurz und sicher sitzen.",
+      "points": 6
+    },
+    {
+      "id": "lz2_ident_1",
+      "lz": "lz2",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Welche Figur passt zu dieser Beschreibung: «namenloser Beobachter»?",
+      "subtext": "Achte auf Rolle und Funktion in der Geschichte.",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 0,
+      "explanation": "Das ist Ich-Erzähler: Der Ich-Erzähler bleibt namenlos. Er beobachtet, fragt nach und erzählt dem Leser die Ereignisse auf dem Schiff.",
+      "points": 1
+    },
+    {
+      "id": "lz2_ident_2",
+      "lz": "lz2",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Welche Figur passt zu dieser Beschreibung: «amtierender Schachweltmeister»?",
+      "subtext": "Achte auf Rolle und Funktion in der Geschichte.",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 1,
+      "explanation": "Das ist Mirko Czentovic: Czentovic stammt aus einfachen Verhältnissen und ist im Schach außergewöhnlich stark, wirkt aber menschlich kühl und überheblich.",
+      "points": 1
+    },
+    {
+      "id": "lz2_ident_3",
+      "lz": "lz2",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Welche Figur passt zu dieser Beschreibung: «gebildeter Anwalt und Opfer der Gestapo»?",
+      "subtext": "Achte auf Rolle und Funktion in der Geschichte.",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 2,
+      "explanation": "Das ist Dr. B.: Dr. B. überlebt psychische Folter in Isolationshaft, indem er Schach im Kopf spielt. Genau das wird später gefährlich für ihn.",
+      "points": 1
+    },
+    {
+      "id": "lz2_ident_4",
+      "lz": "lz2",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Welche Figur passt zu dieser Beschreibung: «reicher schottischer Geschäftsmann»?",
+      "subtext": "Achte auf Rolle und Funktion in der Geschichte.",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 3,
+      "explanation": "Das ist McConnor: McConnor will unbedingt gegen Czentovic gewinnen. Sein Ehrgeiz bringt die Partie auf dem Schiff in Gang.",
+      "points": 1
+    },
+    {
+      "id": "lz2_trait_1",
+      "lz": "lz2",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Zu wem passt: «ist amtierender Schachweltmeister»?",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 1,
+      "explanation": "Diese Aussage passt zu Mirko Czentovic.",
+      "points": 1
+    },
+    {
+      "id": "lz2_trait_2",
+      "lz": "lz2",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Zu wem passt: «bleibt namenlos und erzählt die Geschichte»?",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 0,
+      "explanation": "Diese Aussage passt zu Ich-Erzähler.",
+      "points": 1
+    },
+    {
+      "id": "lz2_trait_3",
+      "lz": "lz2",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Zu wem passt: «war österreichischer Anwalt und Vermögensverwalter»?",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 2,
+      "explanation": "Diese Aussage passt zu Dr. B..",
+      "points": 1
+    },
+    {
+      "id": "lz2_trait_4",
+      "lz": "lz2",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Zu wem passt: «ist reich, schottisch und extrem ehrgeizig»?",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 3,
+      "explanation": "Diese Aussage passt zu McConnor.",
+      "points": 1
+    },
+    {
+      "id": "lz2_trait_5",
+      "lz": "lz2",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Zu wem passt: «wirkt ungebildet, gefühlskalt und arrogant»?",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 1,
+      "explanation": "Diese Aussage passt zu Mirko Czentovic.",
+      "points": 1
+    },
+    {
+      "id": "lz2_trait_6",
+      "lz": "lz2",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Zu wem passt: «zeigt Verständnis für Dr. B.»?",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 0,
+      "explanation": "Diese Aussage passt zu Ich-Erzähler.",
+      "points": 1
+    },
+    {
+      "id": "lz2_trait_7",
+      "lz": "lz2",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Zu wem passt: «gerät beim Schach wieder in einen gefährlichen inneren Zustand»?",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 2,
+      "explanation": "Diese Aussage passt zu Dr. B..",
+      "points": 1
+    },
+    {
+      "id": "lz2_trait_8",
+      "lz": "lz2",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Zu wem passt: «bezahlt viel Geld, um gegen den Weltmeister zu spielen»?",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 3,
+      "explanation": "Diese Aussage passt zu McConnor.",
+      "points": 1
+    },
+    {
+      "id": "lz2_trait_9",
+      "lz": "lz2",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Zu wem passt: «kann Niederlagen schlecht akzeptieren»?",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 3,
+      "explanation": "Diese Aussage passt zu McConnor.",
+      "points": 1
+    },
+    {
+      "id": "lz2_trait_10",
+      "lz": "lz2",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Zu wem passt: «wurde von der Gestapo in Isolationshaft gehalten»?",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 2,
+      "explanation": "Diese Aussage passt zu Dr. B..",
+      "points": 1
+    },
+    {
+      "id": "lz2_trait_11",
+      "lz": "lz2",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Zu wem passt: «denkt langsam, aber schachlich sehr genau»?",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 1,
+      "explanation": "Diese Aussage passt zu Mirko Czentovic.",
+      "points": 1
+    },
+    {
+      "id": "lz2_trait_12",
+      "lz": "lz2",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Zu wem passt: «beobachtet und vermittelt dem Leser die Ereignisse»?",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "correct": 0,
+      "explanation": "Diese Aussage passt zu Ich-Erzähler.",
+      "points": 1
+    },
+    {
+      "id": "lz2_profile_1",
+      "lz": "lz2",
+      "difficulty": "hard",
+      "type": "profile",
+      "question": "Ziehe die Aussagen zur passenden Figur.",
+      "buckets": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "Dr. B.",
+        "McConnor"
+      ],
+      "cards": [
+        {
+          "text": "ist amtierender Schachweltmeister",
+          "bucket": "Mirko Czentovic"
+        },
+        {
+          "text": "bleibt namenlos und erzählt die Geschichte",
+          "bucket": "Ich-Erzähler"
+        },
+        {
+          "text": "war österreichischer Anwalt und Vermögensverwalter",
+          "bucket": "Dr. B."
+        },
+        {
+          "text": "ist reich, schottisch und extrem ehrgeizig",
+          "bucket": "McConnor"
+        },
+        {
+          "text": "wirkt ungebildet, gefühlskalt und arrogant",
+          "bucket": "Mirko Czentovic"
+        },
+        {
+          "text": "zeigt Verständnis für Dr. B.",
+          "bucket": "Ich-Erzähler"
+        },
+        {
+          "text": "gerät beim Schach wieder in einen gefährlichen inneren Zustand",
+          "bucket": "Dr. B."
+        },
+        {
+          "text": "bezahlt viel Geld, um gegen den Weltmeister zu spielen",
+          "bucket": "McConnor"
+        },
+        {
+          "text": "kann Niederlagen schlecht akzeptieren",
+          "bucket": "McConnor"
+        },
+        {
+          "text": "wurde von der Gestapo in Isolationshaft gehalten",
+          "bucket": "Dr. B."
+        },
+        {
+          "text": "denkt langsam, aber schachlich sehr genau",
+          "bucket": "Mirko Czentovic"
+        },
+        {
+          "text": "beobachtet und vermittelt dem Leser die Ereignisse",
+          "bucket": "Ich-Erzähler"
+        }
+      ],
+      "explanation": "Die Figuren sind Gegensätze: Czentovic ist einseitig-genial und kühl; Dr. B. ist gebildet, sensibel und traumatisiert; McConnor ist ehrgeizig; der Erzähler beobachtet.",
+      "points": 12
+    },
+    {
+      "id": "lz3_order_full",
+      "lz": "lz3",
+      "difficulty": "hard",
+      "type": "order",
+      "question": "Bringe die wichtigsten Situationen der Geschichte in die richtige Reihenfolge.",
+      "items": [
+        "Der Ich-Erzähler fährt mit dem Schiff nach Südamerika.",
+        "Auf dem Schiff ist auch Mirko Czentovic, der Schachweltmeister.",
+        "Einige Passagiere spielen gegen Czentovic und verlieren fast.",
+        "Dr. B. hilft plötzlich und rettet ein Unentschieden.",
+        "Der Erzähler spricht mit Dr. B.",
+        "Dr. B. erzählt von seiner Gefangenschaft durch die Gestapo.",
+        "In der Einzelhaft findet Dr. B. ein Schachbuch.",
+        "Er lernt viele Schachpartien auswendig und spielt sie im Kopf nach.",
+        "Durch die Isolation und das Dauerschach wird er fast verrückt.",
+        "Dr. B. wird aus der Haft entlassen.",
+        "Auf dem Schiff spielt Dr. B. gegen Czentovic und gewinnt zuerst.",
+        "In der zweiten Partie wird Dr. B. wieder nervös und verwirrt.",
+        "Der Erzähler merkt, dass Schach ihm schadet, und hält ihn vom Weiterspielen ab."
+      ],
+      "explanation": "Die Handlung führt vom Schiff über Dr. B.s Rückblick bis zur gefährlichen zweiten Partie.",
+      "points": 13
+    },
+    {
+      "id": "lz3_next_1",
+      "lz": "lz3",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Was passiert direkt nach: «Der Ich-Erzähler fährt mit dem Schiff nach Südamerika.»?",
+      "options": [
+        "In der zweiten Partie wird Dr. B. wieder nervös und verwirrt.",
+        "Er lernt viele Schachpartien auswendig und spielt sie im Kopf nach.",
+        "Auf dem Schiff ist auch Mirko Czentovic, der Schachweltmeister.",
+        "Dr. B. erzählt von seiner Gefangenschaft durch die Gestapo."
+      ],
+      "correct": 2,
+      "explanation": "Danach kommt: Auf dem Schiff ist auch Mirko Czentovic, der Schachweltmeister.",
+      "points": 1
+    },
+    {
+      "id": "lz3_next_2",
+      "lz": "lz3",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Was passiert direkt nach: «Auf dem Schiff ist auch Mirko Czentovic, der Schachweltmeister.»?",
+      "options": [
+        "In der Einzelhaft findet Dr. B. ein Schachbuch.",
+        "Einige Passagiere spielen gegen Czentovic und verlieren fast.",
+        "Dr. B. hilft plötzlich und rettet ein Unentschieden.",
+        "Auf dem Schiff spielt Dr. B. gegen Czentovic und gewinnt zuerst."
+      ],
+      "correct": 1,
+      "explanation": "Danach kommt: Einige Passagiere spielen gegen Czentovic und verlieren fast.",
+      "points": 1
+    },
+    {
+      "id": "lz3_next_3",
+      "lz": "lz3",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Was passiert direkt nach: «Einige Passagiere spielen gegen Czentovic und verlieren fast.»?",
+      "options": [
+        "Auf dem Schiff spielt Dr. B. gegen Czentovic und gewinnt zuerst.",
+        "Dr. B. hilft plötzlich und rettet ein Unentschieden.",
+        "Dr. B. erzählt von seiner Gefangenschaft durch die Gestapo.",
+        "Dr. B. wird aus der Haft entlassen."
+      ],
+      "correct": 1,
+      "explanation": "Danach kommt: Dr. B. hilft plötzlich und rettet ein Unentschieden.",
+      "points": 1
+    },
+    {
+      "id": "lz3_next_4",
+      "lz": "lz3",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Was passiert direkt nach: «Dr. B. hilft plötzlich und rettet ein Unentschieden.»?",
+      "options": [
+        "Der Erzähler spricht mit Dr. B.",
+        "Dr. B. hilft plötzlich und rettet ein Unentschieden.",
+        "Der Erzähler merkt, dass Schach ihm schadet, und hält ihn vom Weiterspielen ab.",
+        "Er lernt viele Schachpartien auswendig und spielt sie im Kopf nach."
+      ],
+      "correct": 0,
+      "explanation": "Danach kommt: Der Erzähler spricht mit Dr. B.",
+      "points": 1
+    },
+    {
+      "id": "lz3_next_5",
+      "lz": "lz3",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Was passiert direkt nach: «Der Erzähler spricht mit Dr. B.»?",
+      "options": [
+        "Dr. B. erzählt von seiner Gefangenschaft durch die Gestapo.",
+        "Der Erzähler spricht mit Dr. B.",
+        "Durch die Isolation und das Dauerschach wird er fast verrückt.",
+        "Auf dem Schiff spielt Dr. B. gegen Czentovic und gewinnt zuerst."
+      ],
+      "correct": 0,
+      "explanation": "Danach kommt: Dr. B. erzählt von seiner Gefangenschaft durch die Gestapo.",
+      "points": 1
+    },
+    {
+      "id": "lz3_next_6",
+      "lz": "lz3",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Was passiert direkt nach: «Dr. B. erzählt von seiner Gefangenschaft durch die Gestapo.»?",
+      "options": [
+        "In der zweiten Partie wird Dr. B. wieder nervös und verwirrt.",
+        "In der Einzelhaft findet Dr. B. ein Schachbuch.",
+        "Der Ich-Erzähler fährt mit dem Schiff nach Südamerika.",
+        "Durch die Isolation und das Dauerschach wird er fast verrückt."
+      ],
+      "correct": 1,
+      "explanation": "Danach kommt: In der Einzelhaft findet Dr. B. ein Schachbuch.",
+      "points": 1
+    },
+    {
+      "id": "lz3_next_7",
+      "lz": "lz3",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Was passiert direkt nach: «In der Einzelhaft findet Dr. B. ein Schachbuch.»?",
+      "options": [
+        "Er lernt viele Schachpartien auswendig und spielt sie im Kopf nach.",
+        "Dr. B. wird aus der Haft entlassen.",
+        "Einige Passagiere spielen gegen Czentovic und verlieren fast.",
+        "Durch die Isolation und das Dauerschach wird er fast verrückt."
+      ],
+      "correct": 0,
+      "explanation": "Danach kommt: Er lernt viele Schachpartien auswendig und spielt sie im Kopf nach.",
+      "points": 1
+    },
+    {
+      "id": "lz3_next_8",
+      "lz": "lz3",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Was passiert direkt nach: «Er lernt viele Schachpartien auswendig und spielt sie im Kopf nach.»?",
+      "options": [
+        "Durch die Isolation und das Dauerschach wird er fast verrückt.",
+        "Auf dem Schiff spielt Dr. B. gegen Czentovic und gewinnt zuerst.",
+        "In der zweiten Partie wird Dr. B. wieder nervös und verwirrt.",
+        "Er lernt viele Schachpartien auswendig und spielt sie im Kopf nach."
+      ],
+      "correct": 0,
+      "explanation": "Danach kommt: Durch die Isolation und das Dauerschach wird er fast verrückt.",
+      "points": 1
+    },
+    {
+      "id": "lz3_next_9",
+      "lz": "lz3",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Was passiert direkt nach: «Durch die Isolation und das Dauerschach wird er fast verrückt.»?",
+      "options": [
+        "Dr. B. wird aus der Haft entlassen.",
+        "Der Ich-Erzähler fährt mit dem Schiff nach Südamerika.",
+        "In der Einzelhaft findet Dr. B. ein Schachbuch.",
+        "Der Erzähler spricht mit Dr. B."
+      ],
+      "correct": 0,
+      "explanation": "Danach kommt: Dr. B. wird aus der Haft entlassen.",
+      "points": 1
+    },
+    {
+      "id": "lz3_next_10",
+      "lz": "lz3",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Was passiert direkt nach: «Dr. B. wird aus der Haft entlassen.»?",
+      "options": [
+        "Auf dem Schiff ist auch Mirko Czentovic, der Schachweltmeister.",
+        "In der zweiten Partie wird Dr. B. wieder nervös und verwirrt.",
+        "Auf dem Schiff spielt Dr. B. gegen Czentovic und gewinnt zuerst.",
+        "Er lernt viele Schachpartien auswendig und spielt sie im Kopf nach."
+      ],
+      "correct": 2,
+      "explanation": "Danach kommt: Auf dem Schiff spielt Dr. B. gegen Czentovic und gewinnt zuerst.",
+      "points": 1
+    },
+    {
+      "id": "lz3_next_11",
+      "lz": "lz3",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Was passiert direkt nach: «Auf dem Schiff spielt Dr. B. gegen Czentovic und gewinnt zuerst.»?",
+      "options": [
+        "Dr. B. wird aus der Haft entlassen.",
+        "Der Erzähler merkt, dass Schach ihm schadet, und hält ihn vom Weiterspielen ab.",
+        "In der zweiten Partie wird Dr. B. wieder nervös und verwirrt.",
+        "Auf dem Schiff spielt Dr. B. gegen Czentovic und gewinnt zuerst."
+      ],
+      "correct": 2,
+      "explanation": "Danach kommt: In der zweiten Partie wird Dr. B. wieder nervös und verwirrt.",
+      "points": 1
+    },
+    {
+      "id": "lz3_next_12",
+      "lz": "lz3",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Was passiert direkt nach: «In der zweiten Partie wird Dr. B. wieder nervös und verwirrt.»?",
+      "options": [
+        "In der Einzelhaft findet Dr. B. ein Schachbuch.",
+        "Der Ich-Erzähler fährt mit dem Schiff nach Südamerika.",
+        "Der Erzähler merkt, dass Schach ihm schadet, und hält ihn vom Weiterspielen ab.",
+        "Er lernt viele Schachpartien auswendig und spielt sie im Kopf nach."
+      ],
+      "correct": 2,
+      "explanation": "Danach kommt: Der Erzähler merkt, dass Schach ihm schadet, und hält ihn vom Weiterspielen ab.",
+      "points": 1
+    },
+    {
+      "id": "lz4_theme_1",
+      "lz": "lz4",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Welches Thema beschreibt diese Erklärung: «Dr. B. wird nicht körperlich geprügelt, sondern durch Einsamkeit und völlige Abwechslungslosigkeit psychisch zerstört.»",
+      "options": [
+        "Psyche",
+        "Sucht",
+        "Folter",
+        "Isolation"
+      ],
+      "correct": 3,
+      "explanation": "Das Thema ist Isolation: Dr. B. wird nicht körperlich geprügelt, sondern durch Einsamkeit und völlige Abwechslungslosigkeit psychisch zerstört.",
+      "points": 1
+    },
+    {
+      "id": "lz4_theme_2",
+      "lz": "lz4",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Welches Thema beschreibt diese Erklärung: «Die Novelle zeigt, wie stark die menschliche Psyche durch Druck, Angst und Einsamkeit beschädigt werden kann.»",
+      "options": [
+        "Psyche",
+        "Folter",
+        "Krieg",
+        "Schach"
+      ],
+      "correct": 0,
+      "explanation": "Das Thema ist Psyche: Die Novelle zeigt, wie stark die menschliche Psyche durch Druck, Angst und Einsamkeit beschädigt werden kann.",
+      "points": 1
+    },
+    {
+      "id": "lz4_theme_3",
+      "lz": "lz4",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Welches Thema beschreibt diese Erklärung: «Dr. B. entwickelt eine gefährliche Besessenheit vom Schach.»",
+      "options": [
+        "Krieg",
+        "Sucht",
+        "Schach",
+        "Isolation"
+      ],
+      "correct": 1,
+      "explanation": "Das Thema ist Sucht: Dr. B. entwickelt eine gefährliche Besessenheit vom Schach.",
+      "points": 1
+    },
+    {
+      "id": "lz4_theme_4",
+      "lz": "lz4",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Welches Thema beschreibt diese Erklärung: «Schach ist Rettung und Gefahr zugleich: Es lenkt Dr. B. ab, aber es zieht ihn wieder in seine Krise.»",
+      "options": [
+        "Schach",
+        "Psyche",
+        "Folter",
+        "Isolation"
+      ],
+      "correct": 0,
+      "explanation": "Das Thema ist Schach: Schach ist Rettung und Gefahr zugleich: Es lenkt Dr. B. ab, aber es zieht ihn wieder in seine Krise.",
+      "points": 1
+    },
+    {
+      "id": "lz4_theme_5",
+      "lz": "lz4",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Welches Thema beschreibt diese Erklärung: «Die Gestapo nutzt psychische Folter: keine Ablenkung, keine Menschen, keine Informationen.»",
+      "options": [
+        "Schach",
+        "Isolation",
+        "Folter",
+        "Krieg"
+      ],
+      "correct": 2,
+      "explanation": "Das Thema ist Folter: Die Gestapo nutzt psychische Folter: keine Ablenkung, keine Menschen, keine Informationen.",
+      "points": 1
+    },
+    {
+      "id": "lz4_theme_6",
+      "lz": "lz4",
+      "difficulty": "easy",
+      "type": "mc",
+      "question": "Welches Thema beschreibt diese Erklärung: «Der Nationalsozialismus und der Zweite Weltkrieg bilden den historischen Hintergrund.»",
+      "options": [
+        "Sucht",
+        "Schach",
+        "Krieg",
+        "Isolation"
+      ],
+      "correct": 2,
+      "explanation": "Das Thema ist Krieg: Der Nationalsozialismus und der Zweite Weltkrieg bilden den historischen Hintergrund.",
+      "points": 1
+    },
+    {
+      "id": "lz4_multi_themes",
+      "lz": "lz4",
+      "difficulty": "medium",
+      "type": "multi",
+      "question": "Welche Themen gehören sicher zur Schachnovelle?",
+      "options": [
+        "Isolation",
+        "Psyche",
+        "Sucht",
+        "Schach",
+        "Folter",
+        "Krieg",
+        "Urlaub",
+        "Romantische Komödie",
+        "Weltraumreise",
+        "Detektivjagd"
+      ],
+      "correct": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "explanation": "Die zentralen Themen sind Isolation, Psyche, Sucht, Schach, Folter und Krieg.",
+      "points": 6
+    },
+    {
+      "id": "lz4_match_themes",
+      "lz": "lz4",
+      "difficulty": "hard",
+      "type": "match",
+      "question": "Ordne jedes Thema der passenden Bedeutung zu.",
+      "pairs": [
+        {
+          "left": "Isolation",
+          "right": "Dr. B. wird nicht körperlich geprügelt, sondern durch Einsamkeit und völlige Abwechslungslosigkeit psychisch zerstört."
+        },
+        {
+          "left": "Psyche",
+          "right": "Die Novelle zeigt, wie stark die menschliche Psyche durch Druck, Angst und Einsamkeit beschädigt werden kann."
+        },
+        {
+          "left": "Sucht",
+          "right": "Dr. B. entwickelt eine gefährliche Besessenheit vom Schach."
+        },
+        {
+          "left": "Schach",
+          "right": "Schach ist Rettung und Gefahr zugleich: Es lenkt Dr. B. ab, aber es zieht ihn wieder in seine Krise."
+        },
+        {
+          "left": "Folter",
+          "right": "Die Gestapo nutzt psychische Folter: keine Ablenkung, keine Menschen, keine Informationen."
+        },
+        {
+          "left": "Krieg",
+          "right": "Der Nationalsozialismus und der Zweite Weltkrieg bilden den historischen Hintergrund."
+        }
+      ],
+      "explanation": "Themen nicht nur aufzählen, sondern mit der Handlung verbinden.",
+      "points": 6
+    },
+    {
+      "id": "lz5_conn_1",
+      "lz": "lz5",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Welche Verbindung zu Stefan Zweig passt? «Zweig musste vor dem Nationalsozialismus fliehen. Die Novelle zeigt die Gewalt einer Diktatur und das Gefühl von Heimatverlust.»",
+      "options": [
+        "Exil",
+        "Pazifismus",
+        "Psychologie",
+        "Brasilien",
+        "Europa-Verlust"
+      ],
+      "correct": 0,
+      "explanation": "Verbindung: Exil. Zweig musste vor dem Nationalsozialismus fliehen. Die Novelle zeigt die Gewalt einer Diktatur und das Gefühl von Heimatverlust.",
+      "points": 2
+    },
+    {
+      "id": "lz5_conn_2",
+      "lz": "lz5",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Welche Verbindung zu Stefan Zweig passt? «Zweig war stark gegen Krieg eingestellt. Die Schachnovelle warnt vor politischer Gewalt, Fanatismus und Machtmissbrauch.»",
+      "options": [
+        "Exil",
+        "Pazifismus",
+        "Psychologie",
+        "Brasilien",
+        "Europa-Verlust"
+      ],
+      "correct": 1,
+      "explanation": "Verbindung: Pazifismus. Zweig war stark gegen Krieg eingestellt. Die Schachnovelle warnt vor politischer Gewalt, Fanatismus und Machtmissbrauch.",
+      "points": 2
+    },
+    {
+      "id": "lz5_conn_3",
+      "lz": "lz5",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Welche Verbindung zu Stefan Zweig passt? «Zweig interessiert sich für innere Zustände. Dr. B.s Denken, Angst und Zwang werden sehr genau dargestellt.»",
+      "options": [
+        "Exil",
+        "Pazifismus",
+        "Psychologie",
+        "Brasilien",
+        "Europa-Verlust"
+      ],
+      "correct": 2,
+      "explanation": "Verbindung: Psychologie. Zweig interessiert sich für innere Zustände. Dr. B.s Denken, Angst und Zwang werden sehr genau dargestellt.",
+      "points": 2
+    },
+    {
+      "id": "lz5_conn_4",
+      "lz": "lz5",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Welche Verbindung zu Stefan Zweig passt? «Zweig lebte am Ende im Exil in Brasilien. Die Reise nach Südamerika passt zu dieser Erfahrung von Flucht und Fremde.»",
+      "options": [
+        "Exil",
+        "Pazifismus",
+        "Psychologie",
+        "Brasilien",
+        "Europa-Verlust"
+      ],
+      "correct": 3,
+      "explanation": "Verbindung: Brasilien. Zweig lebte am Ende im Exil in Brasilien. Die Reise nach Südamerika passt zu dieser Erfahrung von Flucht und Fremde.",
+      "points": 2
+    },
+    {
+      "id": "lz5_conn_5",
+      "lz": "lz5",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Welche Verbindung zu Stefan Zweig passt? «Zweig erlebte die Zerstörung seiner geistigen Heimat Europa. Dr. B. steht für Menschen, die von einer Diktatur entwurzelt werden.»",
+      "options": [
+        "Exil",
+        "Pazifismus",
+        "Psychologie",
+        "Brasilien",
+        "Europa-Verlust"
+      ],
+      "correct": 4,
+      "explanation": "Verbindung: Europa-Verlust. Zweig erlebte die Zerstörung seiner geistigen Heimat Europa. Dr. B. steht für Menschen, die von einer Diktatur entwurzelt werden.",
+      "points": 2
+    },
+    {
+      "id": "lz5_keyword_1",
+      "lz": "lz5",
+      "difficulty": "hard",
+      "type": "keyword",
+      "question": "Erkläre kurz: Wie kann man Stefan Zweigs Leben mit der Schachnovelle verbinden?",
+      "placeholder": "Schreibe 2–4 Sätze. Nenne z. B. Exil, Nationalsozialismus, Diktatur, Europa, Pazifismus ...",
+      "keywords": [
+        "exil",
+        "nationalsozial",
+        "diktatur",
+        "flucht",
+        "pazif",
+        "europa",
+        "heimat",
+        "gewalt"
+      ],
+      "minMatches": 3,
+      "explanation": "Gute Antwort: Zweig lebte im Exil, floh vor dem Nationalsozialismus, war pazifistisch und zeigt in der Novelle die psychische Gewalt einer Diktatur.",
+      "points": 4
+    },
+    {
+      "id": "lz5_multi_1",
+      "lz": "lz5",
+      "difficulty": "medium",
+      "type": "multi",
+      "question": "Welche Aussagen verbinden Zweigs Leben sinnvoll mit der Schachnovelle?",
+      "options": [
+        "Zweig musste vor dem Nationalsozialismus ins Exil.",
+        "Dr. B. erlebt Gewalt durch ein diktatorisches System.",
+        "Zweig interessierte sich für psychologische Innenwelten.",
+        "Die Novelle handelt hauptsächlich von einem lustigen Sportturnier ohne ernste Bedeutung.",
+        "Zweig war vom Verlust Europas und der Heimat stark betroffen.",
+        "Czentovic ist Stefan Zweigs Bruder."
+      ],
+      "correct": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explanation": "Sinnvoll sind Exil, Diktatur, Psychologie und Heimatverlust. Die anderen Aussagen sind falsch.",
+      "points": 4
+    },
+    {
+      "id": "lz6_rel_1",
+      "lz": "lz6",
+      "difficulty": "easy",
+      "type": "tf",
+      "question": "Aktualität: Diktaturen kontrollieren und unterdrücken Menschen auch heute.",
+      "correct": true,
+      "explanation": "Ja, das ist eine mögliche Begründung für die Aktualität der Novelle.",
+      "points": 1
+    },
+    {
+      "id": "lz6_rel_2",
+      "lz": "lz6",
+      "difficulty": "easy",
+      "type": "tf",
+      "question": "Aktualität: Machtmissbrauch und Extremismus bleiben gefährlich.",
+      "correct": true,
+      "explanation": "Ja, das ist eine mögliche Begründung für die Aktualität der Novelle.",
+      "points": 1
+    },
+    {
+      "id": "lz6_rel_3",
+      "lz": "lz6",
+      "difficulty": "easy",
+      "type": "tf",
+      "question": "Aktualität: Isolation und Einsamkeit können psychisch stark belasten.",
+      "correct": true,
+      "explanation": "Ja, das ist eine mögliche Begründung für die Aktualität der Novelle.",
+      "points": 1
+    },
+    {
+      "id": "lz6_rel_4",
+      "lz": "lz6",
+      "difficulty": "easy",
+      "type": "tf",
+      "question": "Aktualität: Viele Menschen fliehen in Hobbys, Games oder Social Media, wenn die Realität zu schwer wird.",
+      "correct": true,
+      "explanation": "Ja, das ist eine mögliche Begründung für die Aktualität der Novelle.",
+      "points": 1
+    },
+    {
+      "id": "lz6_rel_5",
+      "lz": "lz6",
+      "difficulty": "easy",
+      "type": "tf",
+      "question": "Aktualität: Die Novelle zeigt, warum Menschenrechte, Freiheit und psychische Gesundheit wichtig sind.",
+      "correct": true,
+      "explanation": "Ja, das ist eine mögliche Begründung für die Aktualität der Novelle.",
+      "points": 1
+    },
+    {
+      "id": "lz6_keyword_1",
+      "lz": "lz6",
+      "difficulty": "hard",
+      "type": "keyword",
+      "question": "Begründe: Warum ist Die Schachnovelle auch heute noch aktuell?",
+      "placeholder": "Schreibe 2–4 Sätze. Nenne z. B. Diktatur, Machtmissbrauch, Einsamkeit, Psyche, Extremismus, Ablenkung ...",
+      "keywords": [
+        "diktatur",
+        "machtmissbrauch",
+        "einsam",
+        "psyche",
+        "psychisch",
+        "extremismus",
+        "kontroll",
+        "unterdrück",
+        "hobby",
+        "social",
+        "games",
+        "flucht"
+      ],
+      "minMatches": 3,
+      "explanation": "Gute Antwort: Das Buch bleibt aktuell, weil es vor Diktatur, Machtmissbrauch und Extremismus warnt und zeigt, wie Isolation Menschen psychisch schädigen kann.",
+      "points": 4
+    },
+    {
+      "id": "lz6_multi_1",
+      "lz": "lz6",
+      "difficulty": "medium",
+      "type": "multi",
+      "question": "Welche Begründungen passen zur Aktualität der Schachnovelle?",
+      "options": [
+        "Auch heute gibt es Diktaturen und politische Unterdrückung.",
+        "Einsamkeit und psychische Gesundheit sind weiterhin wichtige Themen.",
+        "Menschen flüchten sich auch heute in Hobbys, Games oder Social Media.",
+        "Schachnovelle ist nur aktuell, wenn man Profi-Schachspieler werden will.",
+        "Machtmissbrauch und Extremismus können Gesellschaften zerstören.",
+        "Das Buch ist nur wegen alter Rechtschreibung wichtig."
+      ],
+      "correct": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explanation": "Die Aktualität liegt bei Diktatur, Machtmissbrauch, Einsamkeit, Psyche und Flucht/Ablenkung.",
+      "points": 4
+    },
+    {
+      "id": "mix_scenario_1",
+      "lz": "lz4",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Szenen-Detektiv: Welcher Begriff passt am besten? «Dr. B. spielt im Kopf immer neue Partien gegen sich selbst.»",
+      "options": [
+        "Isolation",
+        "Psyche",
+        "Sucht",
+        "Schach",
+        "Folter",
+        "Krieg",
+        "Figurencharakterisierung"
+      ],
+      "correct": 2,
+      "explanation": "Am besten passt: Sucht.",
+      "points": 2
+    },
+    {
+      "id": "mix_scenario_2",
+      "lz": "lz4",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Szenen-Detektiv: Welcher Begriff passt am besten? «Dr. B. hat keine Bücher, keine Zeitung, keine Gespräche.»",
+      "options": [
+        "Isolation",
+        "Psyche",
+        "Sucht",
+        "Schach",
+        "Folter",
+        "Krieg",
+        "Figurencharakterisierung"
+      ],
+      "correct": 0,
+      "explanation": "Am besten passt: Isolation.",
+      "points": 2
+    },
+    {
+      "id": "mix_scenario_3",
+      "lz": "lz4",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Szenen-Detektiv: Welcher Begriff passt am besten? «Die Gestapo will Informationen durch psychischen Druck erzwingen.»",
+      "options": [
+        "Isolation",
+        "Psyche",
+        "Sucht",
+        "Schach",
+        "Folter",
+        "Krieg",
+        "Figurencharakterisierung"
+      ],
+      "correct": 4,
+      "explanation": "Am besten passt: Folter.",
+      "points": 2
+    },
+    {
+      "id": "mix_scenario_4",
+      "lz": "lz4",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Szenen-Detektiv: Welcher Begriff passt am besten? «Czentovic verdient Geld mit seinem Ruhm und wirkt überheblich.»",
+      "options": [
+        "Isolation",
+        "Psyche",
+        "Sucht",
+        "Schach",
+        "Folter",
+        "Krieg",
+        "Figurencharakterisierung"
+      ],
+      "correct": 6,
+      "explanation": "Am besten passt: Figurencharakterisierung.",
+      "points": 2
+    },
+    {
+      "id": "mix_scenario_5",
+      "lz": "lz4",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Szenen-Detektiv: Welcher Begriff passt am besten? «Der Erzähler erkennt, dass Dr. B. beim Spielen gefährdet ist.»",
+      "options": [
+        "Isolation",
+        "Psyche",
+        "Sucht",
+        "Schach",
+        "Folter",
+        "Krieg",
+        "Figurencharakterisierung"
+      ],
+      "correct": 1,
+      "explanation": "Am besten passt: Psyche.",
+      "points": 2
+    },
+    {
+      "id": "mix_scenario_6",
+      "lz": "lz4",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Szenen-Detektiv: Welcher Begriff passt am besten? «Die Handlung steht im Schatten des Nationalsozialismus.»",
+      "options": [
+        "Isolation",
+        "Psyche",
+        "Sucht",
+        "Schach",
+        "Folter",
+        "Krieg",
+        "Figurencharakterisierung"
+      ],
+      "correct": 5,
+      "explanation": "Am besten passt: Krieg.",
+      "points": 2
+    },
+    {
+      "id": "lz1_deep_1",
+      "lz": "lz1",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Warum ist eine Simultanpartie ein Zeichen großer Schachstärke?",
+      "options": [
+        "Weil man mehrere Bretter gleichzeitig überblicken muss.",
+        "Weil man nur gegen Anfänger spielen darf.",
+        "Weil man keine Figuren braucht.",
+        "Weil das Spiel automatisch gewonnen ist."
+      ],
+      "correct": 0,
+      "explanation": "Man muss mehrere Partien gleichzeitig im Kopf behalten.",
+      "points": 2
+    },
+    {
+      "id": "lz1_deep_2",
+      "lz": "lz1",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Was bedeutet es für die Passagiere, als Dr. B. ein Remis rettet?",
+      "options": [
+        "Sie verlieren nicht gegen den Weltmeister.",
+        "Sie gewinnen sofort das Turnier.",
+        "Czentovic wird verhaftet.",
+        "McConnor hört für immer mit Schach auf."
+      ],
+      "correct": 0,
+      "explanation": "Das Remis ist ein Unentschieden gegen Czentovic und wirkt darum sensationell.",
+      "points": 2
+    },
+    {
+      "id": "lz1_deep_3",
+      "lz": "lz1",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Warum ist die Gestapo für Dr. B.s Leidensgeschichte wichtig?",
+      "options": [
+        "Sie hält ihn fest und verhört ihn.",
+        "Sie trainiert ihn im Schach.",
+        "Sie rettet ihn aus dem Hotel.",
+        "Sie ist ein Schachverein."
+      ],
+      "correct": 0,
+      "explanation": "Die Gestapo ist Teil des nationalsozialistischen Terrors.",
+      "points": 2
+    },
+    {
+      "id": "lz1_deep_4",
+      "lz": "lz1",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Welche Situation zeigt Monotonie am stärksten?",
+      "options": [
+        "Dr. B. sieht in der Haft immer dieselben Dinge.",
+        "Die Passagiere wechseln täglich das Schiff.",
+        "Czentovic spielt in bunten Arenen.",
+        "McConnor besucht viele Länder."
+      ],
+      "correct": 0,
+      "explanation": "Immer dieselbe Umgebung ist zentrale Monotonie der Isolationshaft.",
+      "points": 2
+    },
+    {
+      "id": "lz1_deep_5",
+      "lz": "lz1",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Warum kann Dr. B.s Schachreaktion als Folge eines Traumas verstanden werden?",
+      "options": [
+        "Das Spiel erinnert ihn an seine Haft und innere Krise.",
+        "Er mag keine Brettspiele.",
+        "Er hat die Regeln vergessen.",
+        "Er will nur Geld verdienen."
+      ],
+      "correct": 0,
+      "explanation": "Schach ist mit seiner Haft-Erfahrung verbunden.",
+      "points": 2
+    },
+    {
+      "id": "extra_1",
+      "lz": "lz2",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Welche Gegenüberstellung ist besonders wichtig?",
+      "options": [
+        "Czentovic = einseitiges Talent / Dr. B. = gebildet, psychisch verletzt",
+        "McConnor = Ich-Erzähler / Dr. B. = Schachweltmeister",
+        "Gestapo = Schiff / Czentovic = Anwalt",
+        "Zweig = McConnor / Erzähler = Czentovic"
+      ],
+      "correct": 0,
+      "explanation": "Czentovic und Dr. B. sind gegensätzlich gebaut.",
+      "points": 2
+    },
+    {
+      "id": "extra_2",
+      "lz": "lz3",
+      "difficulty": "medium",
+      "type": "mc",
+      "question": "Warum ist der Rückblick von Dr. B. wichtig?",
+      "options": [
+        "Er erklärt, warum Schach ihn zugleich rettet und gefährdet.",
+        "Er beweist, dass McConnor Weltmeister ist.",
+        "Er zeigt nur die Regeln des Schachs.",
+        "Er beendet die Handlung vorzeitig."
+      ],
+      "correct": 0,
+      "explanation": "Der Rückblick erklärt Dr. B.s psychische Belastung.",
+      "points": 2
+    },
+    {
+      "id": "extra_3",
+      "lz": "lz4",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Warum ist Schach in der Novelle doppeldeutig?",
+      "options": [
+        "Es ist Rettung und Gefahr zugleich.",
+        "Es ist nur ein Zufallsspiel.",
+        "Es kommt gar nicht vor.",
+        "Es macht alle Figuren glücklich."
+      ],
+      "correct": 0,
+      "explanation": "Dr. B. rettet sich mit Schach, wird aber davon krankhaft abhängig.",
+      "points": 2
+    },
+    {
+      "id": "extra_4",
+      "lz": "lz5",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Welche Aussage passt am besten zu Zweigs Haltung?",
+      "options": [
+        "Warnung vor Gewalt, Krieg und Fanatismus",
+        "Begeisterung für Diktaturen",
+        "Gleichgültigkeit gegenüber Europa",
+        "Verherrlichung politischer Unterdrückung"
+      ],
+      "correct": 0,
+      "explanation": "Zweig wird oft mit Pazifismus und europäischer Kultur verbunden.",
+      "points": 2
+    },
+    {
+      "id": "extra_5",
+      "lz": "lz6",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Welche heutige Parallele passt besonders gut?",
+      "options": [
+        "Psychische Belastung durch Isolation und Kontrolle",
+        "Bessere Smartphone-Kameras",
+        "Moderne Sportbekleidung",
+        "Ferienplanung auf Kreuzfahrtschiffen"
+      ],
+      "correct": 0,
+      "explanation": "Isolation, Kontrolle und psychische Gesundheit sind aktuelle Themen.",
+      "points": 2
+    },
+    {
+      "id": "boss_1",
+      "lz": "lz3",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Finale: Wer ist Mirko Czentovic?",
+      "options": [
+        "Schachweltmeister",
+        "Gestapo-Beamter",
+        "Ich-Erzähler",
+        "österreichischer Anwalt"
+      ],
+      "correct": 0,
+      "explanation": "Czentovic ist der amtierende Schachweltmeister.",
+      "points": 3
+    },
+    {
+      "id": "boss_2",
+      "lz": "lz3",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Finale: Wer rettet das Unentschieden gegen Czentovic?",
+      "options": [
+        "Dr. B.",
+        "McConnor",
+        "der Pfarrer",
+        "Stefan Zweig"
+      ],
+      "correct": 0,
+      "explanation": "Dr. B. greift ein und rettet ein Remis.",
+      "points": 3
+    },
+    {
+      "id": "boss_3",
+      "lz": "lz3",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Finale: Was findet Dr. B. in der Einzelhaft?",
+      "options": [
+        "ein Schachbuch",
+        "eine Zeitung",
+        "ein Handy",
+        "eine Pistole"
+      ],
+      "correct": 0,
+      "explanation": "Das Schachbuch wird für ihn zur Ablenkung.",
+      "points": 3
+    },
+    {
+      "id": "boss_4",
+      "lz": "lz3",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Finale: Was ist die größte Gefahr für Dr. B. beim zweiten Spiel?",
+      "options": [
+        "Er gerät wieder in seine alte Schachbesessenheit.",
+        "Er vergisst seinen Namen.",
+        "Er muss das Schiff verlassen.",
+        "Er gewinnt zu schnell."
+      ],
+      "correct": 0,
+      "explanation": "Das Spiel triggert seine innere Krise.",
+      "points": 3
+    },
+    {
+      "id": "boss_5",
+      "lz": "lz3",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Finale: Welches Thema passt zur Einzelhaft?",
+      "options": [
+        "Isolation",
+        "Romantik",
+        "Komödie",
+        "Abenteuerurlaub"
+      ],
+      "correct": 0,
+      "explanation": "Einzelhaft bedeutet extreme Isolation.",
+      "points": 3
+    },
+    {
+      "id": "boss_6",
+      "lz": "lz3",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Finale: Was zeigt die Gestapo-Handlung?",
+      "options": [
+        "Machtmissbrauch und psychische Folter",
+        "fairen Sport",
+        "eine Liebesgeschichte",
+        "eine Reiseplanung"
+      ],
+      "correct": 0,
+      "explanation": "Die Gestapo steht für Terror und Machtmissbrauch.",
+      "points": 3
+    },
+    {
+      "id": "boss_7",
+      "lz": "lz6",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Finale: Warum ist das Buch heute aktuell?",
+      "options": [
+        "Es zeigt Gefahren von Diktatur, Einsamkeit und Extremismus.",
+        "Es erklärt moderne Apps.",
+        "Es handelt von Social-Media-Algorithmen.",
+        "Es ist ein Kochbuch."
+      ],
+      "correct": 0,
+      "explanation": "Die Themen sind weiterhin gesellschaftlich wichtig.",
+      "points": 3
+    },
+    {
+      "id": "boss_8",
+      "lz": "lz6",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Finale: Welche Figur ist besonders ehrgeizig und kann schlecht verlieren?",
+      "options": [
+        "McConnor",
+        "Ich-Erzähler",
+        "Dr. B.",
+        "Lotte Zweig"
+      ],
+      "correct": 0,
+      "explanation": "McConnor ist ehrgeizig und stur.",
+      "points": 3
+    },
+    {
+      "id": "boss_9",
+      "lz": "lz6",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Finale: Welche Figur erzählt die Ereignisse?",
+      "options": [
+        "Ich-Erzähler",
+        "Mirko Czentovic",
+        "McConnor",
+        "Gestapo"
+      ],
+      "correct": 0,
+      "explanation": "Der Ich-Erzähler berichtet die Handlung.",
+      "points": 3
+    },
+    {
+      "id": "boss_10",
+      "lz": "lz6",
+      "difficulty": "hard",
+      "type": "mc",
+      "question": "Finale: Was bedeutet Remis?",
+      "options": [
+        "Unentschieden",
+        "Niederlage",
+        "Schachmatt",
+        "Eröffnung"
+      ],
+      "correct": 0,
+      "explanation": "Remis = Unentschieden.",
+      "points": 3
+    }
+  ]
+};
+
+/* ============================================================
+   02 UTILITIES
+   ============================================================ */
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+const Util = {
+  clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
+  },
+
+  shuffle(array) {
+    const copy = [...array];
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  },
+
+  sample(array, amount) {
+    return Util.shuffle(array).slice(0, amount);
+  },
+
+  uid(prefix = "id") {
+    return `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
+  },
+
+  escape(text) {
+    return String(text ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  },
+
+  normalize(text) {
+    return String(text ?? "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9äöüß\s-]/gi, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  },
+
+  formatPercent(value) {
+    return `${Math.round(value)}%`;
+  },
+
+  difficultyRank(diff) {
+    return { easy: 1, medium: 2, hard: 3 }[diff] || 2;
+  },
+
+  difficultyLabel(diff) {
+    return { easy: "Einfach", medium: "Mittel", hard: "Schwer" }[diff] || "Mittel";
+  },
+
+  lzById(id) {
+    return APP_DATA.learningObjectives.find(item => item.id === id) || APP_DATA.learningObjectives[0];
+  },
+
+  save(key, value) {
+    localStorage.setItem(`schachnovelle_app_${key}`, JSON.stringify(value));
+  },
+
+  load(key, fallback) {
+    try {
+      const raw = localStorage.getItem(`schachnovelle_app_${key}`);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (error) {
+      return fallback;
+    }
+  }
+};
+
+/* ============================================================
+   03 STATE
+   ============================================================ */
+const State = {
+  name: Util.load("name", ""),
+  themeIndex: Util.load("themeIndex", 0),
+  themes: ["orange", "dark", "steel", "amber"],
+  selectedObjectives: Util.load("selectedObjectives", ["lz1", "lz2", "lz3", "lz4", "lz5", "lz6"]),
+  stats: Util.load("stats", {
+    rounds: 0,
+    totalQuestions: 0,
+    totalCorrect: 0,
+    bestPercent: 0,
+    xp: 0,
+    byLz: {}
+  }),
+  quiz: null
+};
+
+/* ============================================================
+   04 APP CORE
+   ============================================================ */
+const App = {
+  init() {
+    App.applyTheme();
+    App.renderHeroBoard();
+    App.restoreStartFields();
+    App.renderHome();
+    App.renderLibrary();
+    App.go("start");
+  },
+
+  restoreStartFields() {
+    const input = $("#playerName");
+    if (input) {
+      input.value = State.name || "";
+    }
+  },
+
+  enter() {
+    const nameValue = $("#playerName")?.value?.trim();
+    if (nameValue) {
+      State.name = nameValue;
+      Util.save("name", State.name);
+    }
+    App.go("home");
+  },
+
+  go(screenName) {
+    $$(".screen").forEach(screen => screen.classList.remove("active"));
+    const screen = $(`#screen-${screenName}`);
+    if (screen) {
+      screen.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    if (screenName === "home") {
+      App.renderHome();
+    }
+    if (screenName === "library") {
+      App.renderLibrary();
+    }
+  },
+
+  applyTheme() {
+    const theme = State.themes[State.themeIndex % State.themes.length];
+    document.documentElement.dataset.theme = theme;
+  },
+
+  toggleTheme() {
+    State.themeIndex = (State.themeIndex + 1) % State.themes.length;
+    Util.save("themeIndex", State.themeIndex);
+    App.applyTheme();
+    App.toast("Design gewechselt");
+  },
+
+  renderHeroBoard() {
+    const board = $("#heroBoard");
+    if (!board) return;
+    const pieces = {
+      0: "♜",
+      1: "♞",
+      2: "♝",
+      3: "♛",
+      4: "♚",
+      5: "♝",
+      6: "♞",
+      7: "♜",
+      56: "♖",
+      57: "♘",
+      58: "♗",
+      59: "♕",
+      60: "♔",
+      61: "♗",
+      62: "♘",
+      63: "♖"
+    };
+    board.innerHTML = "";
+    for (let i = 0; i < 64; i += 1) {
+      const row = Math.floor(i / 8);
+      const col = i % 8;
+      const square = document.createElement("div");
+      square.className = `board-square ${(row + col) % 2 === 0 ? "light" : "dark"}`;
+      square.textContent = pieces[i] || ((row === 1 || row === 6) ? (row === 1 ? "♟" : "♙") : "");
+      board.appendChild(square);
+    }
+  },
+
+  getSelectedDifficulty() {
+    return $("input[name='difficulty']:checked")?.value || "medium";
+  },
+
+  getQuestionAmount() {
+    return Number($("#questionAmount")?.value || 15);
+  },
+
+  toggleAllObjectives() {
+    const all = APP_DATA.learningObjectives.map(item => item.id);
+    State.selectedObjectives = State.selectedObjectives.length === all.length ? [] : all;
+    if (State.selectedObjectives.length === 0) {
+      State.selectedObjectives = all;
+    }
+    Util.save("selectedObjectives", State.selectedObjectives);
+    App.renderHome();
+  },
+
+  toggleObjective(id) {
+    if (State.selectedObjectives.includes(id)) {
+      State.selectedObjectives = State.selectedObjectives.filter(item => item !== id);
+    } else {
+      State.selectedObjectives = [...State.selectedObjectives, id];
+    }
+    if (State.selectedObjectives.length === 0) {
+      State.selectedObjectives = [id];
+      App.toast("Mindestens ein Lernziel bleibt aktiv");
+    }
+    Util.save("selectedObjectives", State.selectedObjectives);
+    App.renderHome();
+  },
+
+  renderHome() {
+    $("#helloName").textContent = State.name || "Lernprofi";
+    App.renderStats();
+    App.renderObjectives();
+  },
+
+  renderStats() {
+    const statsGrid = $("#statsGrid");
+    if (!statsGrid) return;
+    const accuracy = State.stats.totalQuestions
+      ? Math.round((State.stats.totalCorrect / State.stats.totalQuestions) * 100)
+      : 0;
+    const statItems = [
+      ["🔥", State.stats.xp, "XP gesammelt"],
+      ["✅", accuracy + "%", "Trefferquote"],
+      ["🏆", State.stats.bestPercent + "%", "Beste Runde"],
+      ["🧪", State.stats.rounds, "Runden"]
+    ];
+    statsGrid.innerHTML = statItems.map(([icon, value, label]) => `
+      <div class="stat-card">
+        <div class="stat-number">${icon} ${value}</div>
+        <div class="stat-label">${label}</div>
+      </div>
+    `).join("");
+  },
+
+  renderObjectives() {
+    const grid = $("#objectiveGrid");
+    if (!grid) return;
+    const counter = $("#objectiveCount");
+    if (counter) {
+      counter.textContent = `${State.selectedObjectives.length} aktiv`;
+    }
+    grid.innerHTML = APP_DATA.learningObjectives.map(item => {
+      const selected = State.selectedObjectives.includes(item.id);
+      const lzStats = State.stats.byLz[item.id] || { correct: 0, total: 0 };
+      const percent = lzStats.total ? Math.round((lzStats.correct / lzStats.total) * 100) : 0;
+      return `
+        <button class="objective-bar ${selected ? "active" : ""}" onclick="App.toggleObjective('${item.id}')" aria-pressed="${selected}">
+          <span class="objective-check" aria-hidden="true">✓</span>
+          <span class="objective-main">
+            <span class="objective-topline">
+              <span class="objective-icon">${item.icon}</span>
+              <span class="objective-title">${Util.escape(item.title)}</span>
+            </span>
+            <span class="objective-desc">${Util.escape(item.desc)}</span>
+          </span>
+          <span class="objective-meta">
+            <span class="objective-badge">${item.id.toUpperCase()}</span>
+            <span class="objective-progress" title="${percent}% bisher richtig"><span style="width:${percent}%"></span></span>
+          </span>
+        </button>
+      `;
+    }).join("");
+  },
+
+  buildQuestionPool(mode) {
+    const selectedDiff = App.getSelectedDifficulty();
+    const maxRank = Util.difficultyRank(selectedDiff);
+    let pool = APP_DATA.questions.filter(q => {
+      const lzOk = State.selectedObjectives.includes(q.lz);
+      const diffOk = mode === "exam" || mode === "speed"
+        ? true
+        : Util.difficultyRank(q.difficulty) <= maxRank;
+      return lzOk && diffOk;
+    });
+    if (mode === "exam") {
+      pool = pool.filter(q => q.type !== "keyword" || q.difficulty !== "hard").concat(
+        APP_DATA.questions.filter(q => q.id.startsWith("boss_"))
+      );
+    }
+    if (mode === "speed") {
+      pool = pool.filter(q => ["mc", "tf"].includes(q.type));
+    }
+    pool = Util.shuffle(pool);
+    const amount = App.getQuestionAmount();
+    return amount >= 999 ? pool : pool.slice(0, amount);
+  },
+
+  startQuiz(mode = "practice") {
+    const nameValue = $("#playerName")?.value?.trim();
+    if (nameValue) {
+      State.name = nameValue;
+      Util.save("name", State.name);
+    }
+    if (!State.selectedObjectives.length) {
+      State.selectedObjectives = APP_DATA.learningObjectives.map(item => item.id);
+    }
+    const questions = App.buildQuestionPool(mode);
+    if (!questions.length) {
+      App.toast("Keine Fragen gefunden");
+      return;
+    }
+    State.quiz = {
+      mode,
+      questions,
+      index: 0,
+      score: 0,
+      maxScore: questions.reduce((sum, q) => sum + (q.points || 1), 0),
+      correctCount: 0,
+      answers: [],
+      streak: 0,
+      startedAt: Date.now(),
+      locked: false,
+      currentSelection: null
+    };
+    App.go("quiz");
+    App.renderQuestion();
+  },
+
+  renderQuestion() {
+    const quiz = State.quiz;
+    if (!quiz) return;
+    quiz.locked = false;
+    quiz.currentSelection = null;
+    $("#feedback").className = "feedback";
+    $("#feedback").innerHTML = "";
+    $("#checkBtn").classList.remove("hidden");
+    $("#nextBtn").classList.add("hidden");
+    const question = quiz.questions[quiz.index];
+    const lzInfo = Util.lzById(question.lz);
+    $("#modeBadge").textContent = quiz.mode === "exam" ? "Prüfungsmodus" : quiz.mode === "speed" ? "Speedrunde" : "Training";
+    $("#counterBadge").textContent = `Frage ${quiz.index + 1}/${quiz.questions.length}`;
+    $("#scoreBadge").textContent = `${quiz.score} Punkte`;
+    $("#streakBadge").textContent = `🔥 ${quiz.streak} Serie`;
+    $("#quizProgress").style.width = `${(quiz.index / quiz.questions.length) * 100}%`;
+    const card = $("#questionCard");
+    card.innerHTML = `
+      <div>
+        <span class="question-tag">${lzInfo.icon} ${Util.escape(lzInfo.title)} · ${Util.escape(Util.difficultyLabel(question.difficulty))}</span>
+      </div>
+      <div>
+        <h2 class="question-title">${Util.escape(question.question)}</h2>
+        ${question.subtext ? `<p class="question-subtext">${Util.escape(question.subtext)}</p>` : ""}
+      </div>
+      <div id="answerArea"></div>
+    `;
+    App.renderAnswerArea(question);
+  },
+
+  renderAnswerArea(question) {
+    const area = $("#answerArea");
+    const renderers = {
+      mc: App.renderMc,
+      tf: App.renderTf,
+      match: App.renderMatch,
+      multi: App.renderMulti,
+      order: App.renderOrder,
+      profile: App.renderProfile,
+      keyword: App.renderKeyword
+    };
+    const renderer = renderers[question.type] || App.renderMc;
+    renderer(question, area);
+  },
+
+  renderMc(question, area) {
+    area.innerHTML = `
+      <div class="options">
+        ${question.options.map((option, index) => `
+          <button class="option" onclick="App.selectMc(${index})" data-index="${index}">
+            <span class="option-letter">${String.fromCharCode(65 + index)}</span>
+            <span class="option-text">${Util.escape(option)}</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+  },
+
+  selectMc(index) {
+    if (State.quiz.locked) return;
+    State.quiz.currentSelection = index;
+    $$(".option").forEach(option => option.classList.remove("selected"));
+    $(`.option[data-index="${index}"]`)?.classList.add("selected");
+  },
+
+  renderTf(question, area) {
+    area.innerHTML = `
+      <div class="yesno-grid">
+        <button class="yesno-btn" onclick="App.selectTf(true)" data-value="true">
+          <span class="emoji">✅</span>
+          Ja / stimmt
+        </button>
+        <button class="yesno-btn" onclick="App.selectTf(false)" data-value="false">
+          <span class="emoji">❌</span>
+          Nein / falsch
+        </button>
+      </div>
+    `;
+  },
+
+  selectTf(value) {
+    if (State.quiz.locked) return;
+    State.quiz.currentSelection = value;
+    $$(".yesno-btn").forEach(btn => btn.classList.remove("selected"));
+    $(`.yesno-btn[data-value="${value}"]`)?.classList.add("selected");
+  },
+
+  renderMatch(question, area) {
+    const rights = Util.shuffle(question.pairs.map(pair => pair.right));
+    area.innerHTML = `
+      <div class="match-grid">
+        ${question.pairs.map((pair, index) => `
+          <div class="match-row">
+            <div class="match-left">${Util.escape(pair.left)}</div>
+            <select class="match-select" data-left="${Util.escape(pair.left)}">
+              <option value="">Antwort wählen ...</option>
+              ${rights.map(right => `<option value="${Util.escape(right)}">${Util.escape(right)}</option>`).join("")}
+            </select>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  },
+
+  renderMulti(question, area) {
+    area.innerHTML = `
+      <div class="multi-grid">
+        ${question.options.map((option, index) => `
+          <label class="multi-option" data-index="${index}">
+            <input type="checkbox" value="${index}">
+            <span>${Util.escape(option)}</span>
+          </label>
+        `).join("")}
+      </div>
+    `;
+  },
+
+  renderOrder(question, area) {
+    const shuffled = Util.shuffle(question.items.map((text, index) => ({ text, index })));
+    area.innerHTML = `
+      <p class="text-muted mb-12">Ziehe die Karten in die richtige Reihenfolge.</p>
+      <div class="order-list" id="orderList">
+        ${shuffled.map((item, i) => `
+          <div class="order-item" draggable="true" data-original-index="${item.index}">
+            <span class="order-handle">${i + 1}</span>
+            <span>${Util.escape(item.text)}</span>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    App.enableSortable("#orderList", ".order-item");
+  },
+
+  renderProfile(question, area) {
+    const cards = Util.shuffle(question.cards);
+    area.innerHTML = `
+      <div class="profile-layout">
+        <div>
+          <h3 class="bold mb-12">Aussagen</h3>
+          <div class="drag-bank" id="profileBank">
+            ${cards.map(card => `
+              <div class="drag-chip" draggable="true" data-bucket="${Util.escape(card.bucket)}">${Util.escape(card.text)}</div>
+            `).join("")}
+          </div>
+        </div>
+        <div class="bucket-grid">
+          ${question.buckets.map(bucket => `
+            <div class="bucket" data-bucket="${Util.escape(bucket)}">
+              <div class="bucket-title">${Util.escape(bucket)}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    App.enableBucketDrag();
+  },
+
+  renderKeyword(question, area) {
+    area.innerHTML = `
+      <div class="keyword-panel">
+        <textarea id="keywordAnswer" class="textarea" placeholder="${Util.escape(question.placeholder || "Schreibe deine Antwort ...")}" oninput="App.updateKeywordHints()"></textarea>
+        <div class="keyword-hints" id="keywordHints">
+          ${(question.keywords || []).map(k => `<span class="keyword-pill" data-key="${Util.escape(k)}">${Util.escape(k)}</span>`).join("")}
+        </div>
+        <p class="small text-muted">Tipp: Du musst nicht exakt gleich schreiben. Die App sucht wichtige Stichwörter.</p>
+      </div>
+    `;
+  },
+
+  updateKeywordHints() {
+    const question = State.quiz?.questions[State.quiz.index];
+    if (!question || question.type !== "keyword") return;
+    const normalized = Util.normalize($("#keywordAnswer")?.value || "");
+    $$(".keyword-pill").forEach(pill => {
+      const key = Util.normalize(pill.dataset.key);
+      pill.classList.toggle("hit", normalized.includes(key));
+    });
+  },
+
+  enableSortable(listSelector, itemSelector) {
+    const list = $(listSelector);
+    if (!list) return;
+    let dragging = null;
+    list.addEventListener("dragstart", event => {
+      const item = event.target.closest(itemSelector);
+      if (!item) return;
+      dragging = item;
+      item.classList.add("dragging");
+      event.dataTransfer.effectAllowed = "move";
+    });
+    list.addEventListener("dragend", () => {
+      if (dragging) dragging.classList.remove("dragging");
+      dragging = null;
+      App.refreshOrderHandles();
+    });
+    list.addEventListener("dragover", event => {
+      event.preventDefault();
+      const afterElement = App.getDragAfterElement(list, event.clientY);
+      if (!dragging) return;
+      if (afterElement == null) {
+        list.appendChild(dragging);
+      } else {
+        list.insertBefore(dragging, afterElement);
+      }
+    });
+  },
+
+  getDragAfterElement(container, y) {
+    const draggableElements = [...container.querySelectorAll(".order-item:not(.dragging)")];
+    return draggableElements.reduce((closest, child) => {
+      const box = child.getBoundingClientRect();
+      const offset = y - box.top - box.height / 2;
+      if (offset < 0 && offset > closest.offset) {
+        return { offset, element: child };
+      }
+      return closest;
+    }, { offset: Number.NEGATIVE_INFINITY }).element;
+  },
+
+  refreshOrderHandles() {
+    $$("#orderList .order-item").forEach((item, index) => {
+      $(".order-handle", item).textContent = index + 1;
+    });
+  },
+
+  enableBucketDrag() {
+    let dragging = null;
+    $$(".drag-chip").forEach(chip => {
+      chip.addEventListener("dragstart", event => {
+        dragging = chip;
+        chip.classList.add("dragging");
+        event.dataTransfer.effectAllowed = "move";
+      });
+      chip.addEventListener("dragend", () => {
+        chip.classList.remove("dragging");
+        dragging = null;
+      });
+    });
+    $$(".bucket, #profileBank").forEach(zone => {
+      zone.addEventListener("dragover", event => {
+        event.preventDefault();
+        zone.classList.add("over");
+      });
+      zone.addEventListener("dragleave", () => {
+        zone.classList.remove("over");
+      });
+      zone.addEventListener("drop", event => {
+        event.preventDefault();
+        zone.classList.remove("over");
+        if (dragging) {
+          zone.appendChild(dragging);
+        }
+      });
+    });
+  },
+
+  showHint() {
+    const question = State.quiz?.questions[State.quiz.index];
+    if (!question) return;
+    const lz = Util.lzById(question.lz);
+    let hint = `Denk an Lernziel ${lz.id.toUpperCase()}: ${lz.desc}`;
+    if (question.type === "keyword") {
+      hint = "Nenne mindestens drei wichtige Stichwörter und erkläre sie in ganzen Sätzen.";
+    }
+    if (question.type === "order") {
+      hint = "Beginne mit der Rahmenhandlung auf dem Schiff. Danach kommt Dr. B.s Rückblick.";
+    }
+    if (question.type === "profile") {
+      hint = "Czentovic = Weltmeister; Dr. B. = Gestapo/Isolation; McConnor = ehrgeiziger Geschäftsmann; Erzähler = Beobachter.";
+    }
+    App.toast(hint);
+  },
+
+  checkAnswer() {
+    const quiz = State.quiz;
+    if (!quiz || quiz.locked) return;
+    const question = quiz.questions[quiz.index];
+    const result = App.evaluate(question);
+    if (result.missing) {
+      App.toast(result.message || "Wähle zuerst eine Antwort");
+      return;
+    }
+    quiz.locked = true;
+    const earned = result.correct ? (question.points || 1) : Math.max(0, Math.floor((question.points || 1) * (result.partial || 0)));
+    quiz.score += earned;
+    if (result.correct) {
+      quiz.correctCount += 1;
+      quiz.streak += 1;
+    } else {
+      quiz.streak = 0;
+    }
+    quiz.answers.push({
+      id: question.id,
+      lz: question.lz,
+      question: question.question,
+      correct: result.correct,
+      earned,
+      max: question.points || 1,
+      explanation: question.explanation || "",
+      user: result.user || null
+    });
+    App.mark(question, result);
+    App.showFeedback(question, result, earned);
+    $("#scoreBadge").textContent = `${quiz.score} Punkte`;
+    $("#streakBadge").textContent = `🔥 ${quiz.streak} Serie`;
+    $("#checkBtn").classList.add("hidden");
+    $("#nextBtn").classList.remove("hidden");
+  },
+
+  evaluate(question) {
+    if (question.type === "mc") {
+      if (State.quiz.currentSelection === null) {
+        return { missing: true, message: "Wähle eine Option aus." };
+      }
+      return {
+        correct: State.quiz.currentSelection === question.correct,
+        user: State.quiz.currentSelection
+      };
+    }
+    if (question.type === "tf") {
+      if (State.quiz.currentSelection === null) {
+        return { missing: true, message: "Wähle Ja oder Nein." };
+      }
+      return {
+        correct: State.quiz.currentSelection === question.correct,
+        user: State.quiz.currentSelection
+      };
+    }
+    if (question.type === "match") {
+      const selects = $$(".match-select");
+      if (selects.some(select => !select.value)) {
+        return { missing: true, message: "Ordne zuerst alle Begriffe zu." };
+      }
+      let correctCount = 0;
+      const user = [];
+      selects.forEach(select => {
+        const left = select.dataset.left;
+        const expected = question.pairs.find(pair => pair.left === left)?.right;
+        const ok = select.value === expected;
+        if (ok) correctCount += 1;
+        user.push({ left, selected: select.value, expected, ok });
+      });
+      return {
+        correct: correctCount === question.pairs.length,
+        partial: correctCount / question.pairs.length,
+        user
+      };
+    }
+    if (question.type === "multi") {
+      const checked = $$(".multi-option input:checked").map(input => Number(input.value));
+      if (!checked.length) {
+        return { missing: true, message: "Wähle mindestens eine Antwort aus." };
+      }
+      const correct = [...question.correct].sort((a, b) => a - b);
+      const user = [...checked].sort((a, b) => a - b);
+      const ok = correct.length === user.length && correct.every((value, index) => value === user[index]);
+      const overlap = user.filter(value => correct.includes(value)).length;
+      const wrong = user.filter(value => !correct.includes(value)).length;
+      const partial = Math.max(0, (overlap - wrong) / correct.length);
+      return { correct: ok, partial, user };
+    }
+    if (question.type === "order") {
+      const items = $$("#orderList .order-item");
+      if (!items.length) {
+        return { missing: true, message: "Keine Reihenfolge gefunden." };
+      }
+      const user = items.map(item => Number(item.dataset.originalIndex));
+      let correctCount = 0;
+      user.forEach((value, index) => {
+        if (value === index) correctCount += 1;
+      });
+      return {
+        correct: correctCount === question.items.length,
+        partial: correctCount / question.items.length,
+        user
+      };
+    }
+    if (question.type === "profile") {
+      const chips = $$(".bucket .drag-chip");
+      if (chips.length !== question.cards.length) {
+        return { missing: true, message: "Ziehe alle Aussagen in eine Figur-Box." };
+      }
+      let correctCount = 0;
+      const user = [];
+      chips.forEach(chip => {
+        const bucket = chip.closest(".bucket")?.dataset.bucket;
+        const expected = chip.dataset.bucket;
+        const ok = bucket === expected;
+        if (ok) correctCount += 1;
+        user.push({ text: chip.textContent.trim(), bucket, expected, ok });
+      });
+      return {
+        correct: correctCount === question.cards.length,
+        partial: correctCount / question.cards.length,
+        user
+      };
+    }
+    if (question.type === "keyword") {
+      const value = $("#keywordAnswer")?.value || "";
+      if (value.trim().length < 20) {
+        return { missing: true, message: "Schreibe mindestens 2–3 Sätze oder eine längere Erklärung." };
+      }
+      const normalized = Util.normalize(value);
+      const hits = (question.keywords || []).filter(key => normalized.includes(Util.normalize(key)));
+      const needed = question.minMatches || 3;
+      return {
+        correct: hits.length >= needed,
+        partial: Math.min(1, hits.length / needed),
+        user: { text: value, hits }
+      };
+    }
+    return { correct: false };
+  },
+
+  mark(question, result) {
+    if (question.type === "mc") {
+      $$(".option").forEach(option => {
+        const index = Number(option.dataset.index);
+        option.classList.toggle("correct", index === question.correct);
+        option.classList.toggle("wrong", index === result.user && index !== question.correct);
+      });
+    }
+    if (question.type === "tf") {
+      $$(".yesno-btn").forEach(button => {
+        const value = button.dataset.value === "true";
+        button.classList.toggle("correct", value === question.correct);
+        button.classList.toggle("wrong", value === result.user && value !== question.correct);
+      });
+    }
+    if (question.type === "match") {
+      $$(".match-select").forEach(select => {
+        const left = select.dataset.left;
+        const expected = question.pairs.find(pair => pair.left === left)?.right;
+        select.style.borderColor = select.value === expected ? "var(--green)" : "var(--red)";
+        select.disabled = true;
+      });
+    }
+    if (question.type === "multi") {
+      $$(".multi-option").forEach(label => {
+        const index = Number(label.dataset.index);
+        const input = $("input", label);
+        const should = question.correct.includes(index);
+        const selected = input.checked;
+        label.classList.toggle("correct", should);
+        label.classList.toggle("wrong", selected && !should);
+        input.disabled = true;
+      });
+    }
+    if (question.type === "order") {
+      $$("#orderList .order-item").forEach((item, index) => {
+        const original = Number(item.dataset.originalIndex);
+        item.classList.toggle("correct", original === index);
+        item.classList.toggle("wrong", original !== index);
+        item.draggable = false;
+      });
+    }
+    if (question.type === "profile") {
+      $$(".bucket .drag-chip").forEach(chip => {
+        const bucket = chip.closest(".bucket")?.dataset.bucket;
+        const expected = chip.dataset.bucket;
+        chip.classList.toggle("correct", bucket === expected);
+        chip.classList.toggle("wrong", bucket !== expected);
+        chip.draggable = false;
+      });
+    }
+  },
+
+  showFeedback(question, result, earned) {
+    const box = $("#feedback");
+    box.className = `feedback show ${result.correct ? "correct" : "wrong"}`;
+    const max = question.points || 1;
+    const title = result.correct ? "Richtig! Stark gemacht." : earned > 0 ? "Teilweise richtig." : "Noch nicht ganz.";
+    box.innerHTML = `
+      <div class="feedback-title">${title}</div>
+      <div class="feedback-text">${Util.escape(question.explanation || "Keine Erklärung hinterlegt.")}</div>
+      <div class="mt-12"><span class="badge ${result.correct ? "badge-green" : "badge-red"}">${earned}/${max} Punkte</span></div>
+    `;
+  },
+
+  skipQuestion() {
+    const quiz = State.quiz;
+    if (!quiz || quiz.locked) {
+      App.nextQuestion();
+      return;
+    }
+    const question = quiz.questions[quiz.index];
+    quiz.answers.push({
+      id: question.id,
+      lz: question.lz,
+      question: question.question,
+      correct: false,
+      earned: 0,
+      max: question.points || 1,
+      explanation: question.explanation || "",
+      skipped: true
+    });
+    quiz.streak = 0;
+    App.nextQuestion();
+  },
+
+  nextQuestion() {
+    const quiz = State.quiz;
+    if (!quiz) return;
+    quiz.index += 1;
+    if (quiz.index >= quiz.questions.length) {
+      App.finishQuiz();
+    } else {
+      App.renderQuestion();
+    }
+  },
+
+  finishQuiz() {
+    const quiz = State.quiz;
+    if (!quiz) return;
+    const percent = quiz.maxScore ? Math.round((quiz.score / quiz.maxScore) * 100) : 0;
+    State.stats.rounds += 1;
+    State.stats.totalQuestions += quiz.questions.length;
+    State.stats.totalCorrect += quiz.correctCount;
+    State.stats.bestPercent = Math.max(State.stats.bestPercent || 0, percent);
+    State.stats.xp += quiz.score * 10 + (percent >= 80 ? 50 : 0);
+    quiz.answers.forEach(answer => {
+      if (!State.stats.byLz[answer.lz]) {
+        State.stats.byLz[answer.lz] = { correct: 0, total: 0 };
+      }
+      State.stats.byLz[answer.lz].total += 1;
+      if (answer.correct) {
+        State.stats.byLz[answer.lz].correct += 1;
+      }
+    });
+    Util.save("stats", State.stats);
+    App.renderResults(percent);
+    App.go("results");
+  },
+
+  renderResults(percent) {
+    const quiz = State.quiz;
+    $("#resultPercent").textContent = `${percent}%`;
+    $("#resultScoreCircle").style.setProperty("--score-deg", `${percent * 3.6}deg`);
+    let title = "Gute Runde!";
+    if (percent >= 90) title = "Prüfungsbereit! 🏆";
+    else if (percent >= 75) title = "Sehr solide! 🔥";
+    else if (percent >= 55) title = "Dranbleiben! 💪";
+    else title = "Noch üben – aber du schaffst das! 📚";
+    $("#resultTitle").textContent = title;
+    $("#resultText").textContent = `Du hast ${quiz.score} von ${quiz.maxScore} Punkten erreicht und ${quiz.correctCount} von ${quiz.questions.length} Fragen komplett richtig gelöst.`;
+    App.renderBreakdown();
+    App.renderMistakes();
+  },
+
+  renderBreakdown() {
+    const list = $("#breakdownList");
+    const quiz = State.quiz;
+    const grouped = {};
+    quiz.answers.forEach(answer => {
+      if (!grouped[answer.lz]) grouped[answer.lz] = { earned: 0, max: 0, correct: 0, total: 0 };
+      grouped[answer.lz].earned += answer.earned;
+      grouped[answer.lz].max += answer.max;
+      grouped[answer.lz].total += 1;
+      if (answer.correct) grouped[answer.lz].correct += 1;
+    });
+    list.innerHTML = Object.entries(grouped).map(([lzId, data]) => {
+      const lz = Util.lzById(lzId);
+      const percent = data.max ? Math.round((data.earned / data.max) * 100) : 0;
+      return `
+        <div class="breakdown-row">
+          <strong>${lz.icon} ${Util.escape(lz.title)}</strong>
+          <div class="progress-mini"><div class="progress-mini-fill" style="width:${percent}%"></div></div>
+          <span class="badge">${percent}%</span>
+        </div>
+      `;
+    }).join("");
+  },
+
+  renderMistakes() {
+    const list = $("#mistakeList");
+    const mistakes = State.quiz.answers.filter(answer => !answer.correct);
+    if (!mistakes.length) {
+      list.innerHTML = `<div class="card"><strong>Keine Fehler.</strong><p class="text-muted">Sehr stark!</p></div>`;
+      return;
+    }
+    list.innerHTML = mistakes.map(answer => `
+      <div class="card">
+        <span class="lz-chip">${Util.lzById(answer.lz).title}</span>
+        <h4 class="mt-8">${Util.escape(answer.question)}</h4>
+        <p class="text-muted mt-8">${Util.escape(answer.explanation || "Noch einmal im Lernmodus anschauen.")}</p>
+      </div>
+    `).join("");
+  },
+
+  confirmExit() {
+    if (confirm("Quiz wirklich beenden? Deine aktuelle Runde wird nicht gespeichert.")) {
+      State.quiz = null;
+      App.go("home");
+    }
+  },
+
+  renderLibrary() {
+    const grid = $("#knowledgeGrid");
+    if (!grid) return;
+    const search = Util.normalize($("#librarySearch")?.value || "");
+    const cards = APP_DATA.knowledgeCards.filter(card => {
+      const haystack = Util.normalize(`${card.title} ${card.text} ${card.tag}`);
+      return !search || haystack.includes(search);
+    });
+    grid.innerHTML = cards.map((card, index) => `
+      <button class="card knowledge-card full" data-icon="${Util.escape(card.icon)}" onclick="App.openCard(${index})">
+        <span class="knowledge-tag">${Util.escape(card.tag)}</span>
+        <h3 class="title-md">${Util.escape(card.icon)} ${Util.escape(card.title)}</h3>
+        <p class="text-muted">${Util.escape(card.text)}</p>
+      </button>
+    `).join("");
+  },
+
+  openCard(index) {
+    const search = Util.normalize($("#librarySearch")?.value || "");
+    const cards = APP_DATA.knowledgeCards.filter(card => {
+      const haystack = Util.normalize(`${card.title} ${card.text} ${card.tag}`);
+      return !search || haystack.includes(search);
+    });
+    const card = cards[index] || APP_DATA.knowledgeCards[index];
+    if (!card) return;
+    $("#modalTag").textContent = card.tag;
+    $("#modalTitle").textContent = `${card.icon} ${card.title}`;
+    $("#modalText").textContent = card.text;
+    $("#modalBackdrop").classList.add("show");
+  },
+
+  openRandomCard() {
+    const card = Util.sample(APP_DATA.knowledgeCards, 1)[0];
+    $("#modalTag").textContent = card.tag;
+    $("#modalTitle").textContent = `${card.icon} ${card.title}`;
+    $("#modalText").textContent = card.text;
+    $("#modalBackdrop").classList.add("show");
+  },
+
+  closeModal(event) {
+    if (event && event.target !== $("#modalBackdrop")) return;
+    $("#modalBackdrop").classList.remove("show");
+  },
+
+  toast(message) {
+    const toast = $("#toast");
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(App.toastTimer);
+    App.toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+  },
+
+  resetStats() {
+    if (!confirm("Fortschritt wirklich löschen?")) return;
+    State.stats = {
+      rounds: 0,
+      totalQuestions: 0,
+      totalCorrect: 0,
+      bestPercent: 0,
+      xp: 0,
+      byLz: {}
+    };
+    Util.save("stats", State.stats);
+    App.renderHome();
+    App.toast("Fortschritt gelöscht");
+  }
+};
+
+
+
+/* ============================================================
+   05A UPDATE V3: FARBSPIEL, MEMORY UND EASTER-EGG-SCHACH
+   ============================================================ */
+const V3_THEME_OPTIONS = [
+  { id: "orange", label: "Orange", colors: ["#f97316", "#111827"] },
+  { id: "dark", label: "Schwarz", colors: ["#0f0a06", "#f97316"] },
+  { id: "steel", label: "Grau", colors: ["#64748b", "#0f172a"] },
+  { id: "amber", label: "Gold", colors: ["#f59e0b", "#78350f"] },
+  { id: "forest", label: "Grün", colors: ["#16a34a", "#14532d"] },
+  { id: "violet", label: "Lila", colors: ["#7c3aed", "#4c1d95"] },
+  { id: "ice", label: "Eisblau", colors: ["#0ea5e9", "#075985"] },
+  { id: "rose", label: "Rot", colors: ["#e11d48", "#881337"] }
+];
+
+const MEMORY_PAIRS = [
+  { pair: "simultan", term: "Simultanpartie", match: "Ein starker Spieler spielt gleichzeitig gegen mehrere andere." },
+  { pair: "remis", term: "Remis", match: "Eine Schachpartie endet unentschieden." },
+  { pair: "gestapo", term: "Gestapo", match: "Geheime Staatspolizei der Nationalsozialisten." },
+  { pair: "trauma", term: "Trauma", match: "Ein stark belastendes Erlebnis, das lange nachwirkt." },
+  { pair: "monotonie", term: "Monotonie", match: "Eintönigkeit, immer dasselbe, keine Abwechslung." },
+  { pair: "czentovic", term: "Mirko Czentovic", match: "Schachweltmeister, langsam, kalt, arrogant und geldgierig." },
+  { pair: "drb", term: "Dr. B.", match: "Gebildet, sensibel und durch Isolationshaft psychisch verletzt." },
+  { pair: "mcc", term: "McConnor", match: "Reicher Geschäftsmann, stur, ehrgeizig und schlechter Verlierer." },
+  { pair: "isolation", term: "Isolation", match: "Dr. B. wird allein eingesperrt; das zerstört fast seine Psyche." },
+  { pair: "aktuell", term: "Aktualität", match: "Das Buch warnt bis heute vor Machtmissbrauch und psychischem Druck." }
+];
+
+const CHESS_OPPONENTS = {
+  czentovic: {
+    id: "czentovic",
+    name: "Mirko Czentovic",
+    emoji: "♛",
+    style: "kalt, langsam, genau",
+    text: "Er sucht fast immer den stärksten Materialgewinn.",
+    level: 3
+  },
+  drb: {
+    id: "drb",
+    name: "Dr. B.",
+    emoji: "♘",
+    style: "brillant, aber riskant",
+    text: "Er spielt kreative Züge und greift gerne an.",
+    level: 2
+  },
+  mcconnor: {
+    id: "mcconnor",
+    name: "McConnor",
+    emoji: "♙",
+    style: "ehrgeizig, aber ungeduldig",
+    text: "Er zieht manchmal stark, manchmal völlig überhastet.",
+    level: 1
+  }
+};
+
+const CHESS_SYMBOLS = {
+  K: "♔", Q: "♕", R: "♖", B: "♗", N: "♘", P: "♙",
+  k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟"
+};
+
+const CHESS_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+
+const V3 = {
+  originalInit: App.init.bind(App),
+  originalRenderHome: App.renderHome.bind(App),
+  originalGo: App.go.bind(App),
+  memoryTimer: null,
+  easterTimer: null
+};
+
+App.init = function initV3() {
+  State.themes = V3_THEME_OPTIONS.map(theme => theme.id);
+  State.themeName = Util.load("themeName", null) || State.themes[State.themeIndex % State.themes.length] || "orange";
+  V3.originalInit();
+  App.injectV3HomeBlocks();
+  App.renderThemePalettes();
+  App.startMemoryGame("normal", { silent: true });
+  App.renderChessOpponents();
+  App.startChessGame(Util.load("chessOpponent", "czentovic"), { silent: true });
+  App.startEasterTimer();
+};
+
+App.go = function goV3(screenName) {
+  V3.originalGo(screenName);
+  if (screenName === "memory") {
+    App.startMemoryTimer();
+  } else {
+    App.stopMemoryTimer();
+  }
+  if (screenName === "chess") {
+    App.renderChess();
+  }
+};
+
+App.renderHome = function renderHomeV3() {
+  V3.originalRenderHome();
+  App.injectV3HomeBlocks();
+  App.renderThemePalettes();
+};
+
+App.applyTheme = function applyThemeV3() {
+  const savedCustom = Util.load("customTheme", null);
+  const theme = State.themeName || Util.load("themeName", null) || State.themes[State.themeIndex % State.themes.length] || "orange";
+  document.documentElement.dataset.theme = theme;
+  if (theme === "custom" && savedCustom) {
+    App.applyCustomThemeVars(savedCustom.primary, savedCustom.dark);
+  } else {
+    document.documentElement.style.removeProperty("--primary");
+    document.documentElement.style.removeProperty("--primary-dark");
+    document.documentElement.style.removeProperty("--primary-soft");
+    document.documentElement.style.removeProperty("--primary-glow");
+    document.documentElement.style.removeProperty("--secondary-glow");
+  }
+};
+
+App.toggleTheme = function toggleThemeV3() {
+  const current = State.themeName || document.documentElement.dataset.theme || "orange";
+  const ids = V3_THEME_OPTIONS.map(theme => theme.id);
+  const next = ids[(ids.indexOf(current) + 1 + ids.length) % ids.length];
+  App.setTheme(next);
+};
+
+App.setTheme = function setTheme(themeId) {
+  State.themeName = themeId;
+  State.themeIndex = Math.max(0, State.themes.indexOf(themeId));
+  Util.save("themeName", State.themeName);
+  Util.save("themeIndex", State.themeIndex);
+  App.applyTheme();
+  App.renderThemePalettes();
+  App.toast(`Farbspiel: ${App.themeLabel(themeId)}`);
+};
+
+App.themeLabel = function themeLabel(themeId) {
+  if (themeId === "custom") return "Eigene Farbe";
+  return (V3_THEME_OPTIONS.find(theme => theme.id === themeId) || {}).label || themeId;
+};
+
+App.renderThemePalettes = function renderThemePalettes() {
+  const targets = ["themePaletteStart", "themePaletteHome"].map(id => document.getElementById(id)).filter(Boolean);
+  if (!targets.length) return;
+  const active = State.themeName || document.documentElement.dataset.theme || "orange";
+  const markup = V3_THEME_OPTIONS.map(theme => {
+    const bg = `linear-gradient(135deg, ${theme.colors[0]} 0 50%, ${theme.colors[1]} 50% 100%)`;
+    return `
+      <button class="palette-swatch ${active === theme.id ? "active" : ""}" onclick="App.setTheme('${theme.id}')" type="button">
+        <span class="palette-dot" style="background:${bg}"></span>
+        <span>${theme.label}</span>
+      </button>`;
+  }).join("");
+  targets.forEach(target => target.innerHTML = markup);
+  const customColor = Util.load("customTheme", null)?.primary || "#f97316";
+  ["customColorStart", "customColorHome"].forEach(id => {
+    const input = document.getElementById(id);
+    if (input) input.value = customColor;
+  });
+};
+
+App.hexToRgb = function hexToRgb(hex) {
+  const clean = String(hex || "#f97316").replace("#", "").trim();
+  const full = clean.length === 3 ? clean.split("").map(x => x + x).join("") : clean.padEnd(6, "0").slice(0, 6);
+  const number = parseInt(full, 16);
+  return { r: (number >> 16) & 255, g: (number >> 8) & 255, b: number & 255 };
+};
+
+App.rgbToHex = function rgbToHex(r, g, b) {
+  return "#" + [r, g, b].map(value => Math.max(0, Math.min(255, value)).toString(16).padStart(2, "0")).join("");
+};
+
+App.shadeHex = function shadeHex(hex, factor) {
+  const { r, g, b } = App.hexToRgb(hex);
+  return App.rgbToHex(Math.round(r * factor), Math.round(g * factor), Math.round(b * factor));
+};
+
+App.applyCustomThemeVars = function applyCustomThemeVars(primary, dark) {
+  const { r, g, b } = App.hexToRgb(primary);
+  document.documentElement.style.setProperty("--primary", primary);
+  document.documentElement.style.setProperty("--primary-dark", dark || App.shadeHex(primary, 0.52));
+  document.documentElement.style.setProperty("--primary-soft", `rgba(${r}, ${g}, ${b}, 0.16)`);
+  document.documentElement.style.setProperty("--primary-glow", `rgba(${r}, ${g}, ${b}, 0.22)`);
+  document.documentElement.style.setProperty("--secondary-glow", `rgba(${Math.round(r * 0.45)}, ${Math.round(g * 0.45)}, ${Math.round(b * 0.45)}, 0.12)`);
+};
+
+App.applyCustomColor = function applyCustomColor(sourceId) {
+  const input = document.getElementById(sourceId);
+  const primary = input?.value || "#f97316";
+  const dark = App.shadeHex(primary, 0.52);
+  Util.save("customTheme", { primary, dark });
+  State.themeName = "custom";
+  Util.save("themeName", "custom");
+  document.documentElement.dataset.theme = "custom";
+  App.applyCustomThemeVars(primary, dark);
+  App.renderThemePalettes();
+  App.toast("Eigene Farbe aktiviert");
+};
+
+App.injectV3HomeBlocks = function injectV3HomeBlocks() {
+  const startHero = document.querySelector("#screen-start .card-hero .hero-copy");
+  if (startHero && !document.getElementById("themePaletteStart")) {
+    startHero.insertAdjacentHTML("beforeend", `
+      <div class="card color-control-panel mt-20">
+        <span class="eyebrow">🎨 Farbspiel</span>
+        <h3 class="title-md mt-8">Farben ändern</h3>
+        <p class="text-muted mt-8">Wähle direkt einen Stil oder nimm deine eigene Farbe.</p>
+        <div id="themePaletteStart" class="theme-palette mt-16"></div>
+        <div class="custom-color-row">
+          <label class="form-label" for="customColorStart">Eigene Hauptfarbe</label>
+          <input type="color" id="customColorStart" value="#f97316">
+          <button class="btn btn-sm btn-primary" onclick="App.applyCustomColor('customColorStart')" type="button">Anwenden</button>
+        </div>
+      </div>`);
+  }
+
+  const homeContainer = document.querySelector("#screen-home .container");
+  if (homeContainer && !document.getElementById("v3GameHub")) {
+    const objectiveCard = document.getElementById("objectiveGrid")?.closest(".card");
+    if (objectiveCard) {
+      objectiveCard.insertAdjacentHTML("afterend", `
+        <div class="card color-control-panel" id="v3ColorHub">
+          <div class="objective-toolbar">
+            <div>
+              <span class="eyebrow">🎨 Farbspiel</span>
+              <h3 class="title-md mt-8">Design schnell ändern</h3>
+              <p class="text-muted mt-8">Antippen und die ganze App wechselt sofort die Farben.</p>
+            </div>
+          </div>
+          <div id="themePaletteHome" class="theme-palette mt-16"></div>
+          <div class="custom-color-row">
+            <label class="form-label" for="customColorHome">Eigene Hauptfarbe</label>
+            <input type="color" id="customColorHome" value="#f97316">
+            <button class="btn btn-sm btn-primary" onclick="App.applyCustomColor('customColorHome')" type="button">Anwenden</button>
+          </div>
+        </div>
+        <div class="card" id="v3GameHub">
+          <span class="game-pill">🎮 Neue Spielmodi</span>
+          <h3 class="title-md mt-12">Memory + geheimes Schach</h3>
+          <p class="text-muted mt-8">Trainiere Begriffe mit Memory. Nach zwei Minuten erscheint ausserdem ein dunkles Easter-Egg-Feld.</p>
+          <div class="button-row mt-16">
+            <button class="btn btn-primary" onclick="App.go('memory')">🧠 Memory starten</button>
+            <span class="text-muted small">Das geheime Schach erscheint automatisch nach 2 Minuten.</span>
+          </div>
+        </div>`);
+    }
+  }
+};
+
+App.startMemoryGame = function startMemoryGame(mode = "normal", options = {}) {
+  const pairCount = mode === "hard" ? 10 : 8;
+  const selected = Util.shuffle(MEMORY_PAIRS).slice(0, pairCount);
+  const cards = Util.shuffle(selected.flatMap(pair => ([
+    { id: Util.uid("mem"), pair: pair.pair, kind: "term", text: pair.term },
+    { id: Util.uid("mem"), pair: pair.pair, kind: "match", text: pair.match }
+  ])));
+  State.memory = {
+    mode,
+    cards,
+    flipped: [],
+    matched: [],
+    moves: 0,
+    startTime: Date.now(),
+    lock: false,
+    finished: false
+  };
+  App.renderMemoryGame();
+  if (!options.silent) {
+    App.toast("Memory neu gemischt");
+  }
+};
+
+App.startMemoryTimer = function startMemoryTimer() {
+  clearInterval(V3.memoryTimer);
+  V3.memoryTimer = setInterval(() => App.updateMemoryStats(), 1000);
+  App.updateMemoryStats();
+};
+
+App.stopMemoryTimer = function stopMemoryTimer() {
+  clearInterval(V3.memoryTimer);
+};
+
+App.updateMemoryStats = function updateMemoryStats() {
+  if (!State.memory) return;
+  const seconds = Math.max(0, Math.round((Date.now() - State.memory.startTime) / 1000));
+  const moves = document.getElementById("memoryMoves");
+  const matches = document.getElementById("memoryMatches");
+  const time = document.getElementById("memoryTime");
+  if (moves) moves.textContent = State.memory.moves;
+  if (matches) matches.textContent = `${State.memory.matched.length / 2}/${State.memory.cards.length / 2}`;
+  if (time) time.textContent = `${seconds}s`;
+};
+
+App.renderMemoryGame = function renderMemoryGame() {
+  const board = document.getElementById("memoryBoard");
+  if (!board || !State.memory) return;
+  board.innerHTML = State.memory.cards.map((card, index) => {
+    const flipped = State.memory.flipped.includes(index) || State.memory.matched.includes(index);
+    const matched = State.memory.matched.includes(index);
+    const typeIcon = card.kind === "term" ? "Begriff" : "Erklärung";
+    return `
+      <button type="button" class="memory-card ${card.kind === "term" ? "term" : "match"} ${flipped ? "flipped" : ""} ${matched ? "matched" : ""}" onclick="App.flipMemory(${index})" aria-label="Memory Karte ${index + 1}">
+        <span class="memory-inner">
+          <span class="memory-front">♟️</span>
+          <span class="memory-back"><span class="badge badge-primary mb-8">${typeIcon}</span>${Util.escape(card.text)}</span>
+        </span>
+      </button>`;
+  }).join("");
+  App.updateMemoryStats();
+};
+
+App.flipMemory = function flipMemory(index) {
+  const memory = State.memory;
+  if (!memory || memory.lock || memory.finished) return;
+  if (memory.flipped.includes(index) || memory.matched.includes(index)) return;
+  memory.flipped.push(index);
+  if (memory.flipped.length === 2) {
+    memory.moves += 1;
+    const [a, b] = memory.flipped;
+    const first = memory.cards[a];
+    const second = memory.cards[b];
+    if (first.pair === second.pair && first.kind !== second.kind) {
+      memory.matched.push(a, b);
+      memory.flipped = [];
+      App.toast("Paar gefunden! ✅");
+      if (memory.matched.length === memory.cards.length) {
+        memory.finished = true;
+        const bonus = Math.max(20, 120 - memory.moves * 4);
+        State.stats.xp = (State.stats.xp || 0) + bonus;
+        Util.save("stats", State.stats);
+        App.toast(`Memory geschafft! +${bonus} XP`);
+      }
+    } else {
+      memory.lock = true;
+      setTimeout(() => {
+        memory.flipped = [];
+        memory.lock = false;
+        App.renderMemoryGame();
+      }, 820);
+    }
+  }
+  App.renderMemoryGame();
+};
+
+App.startEasterTimer = function startEasterTimer() {
+  clearTimeout(V3.easterTimer);
+  const already = Util.load("easterSeen", false);
+  V3.easterTimer = setTimeout(() => App.revealEasterCube(already), 120000);
+};
+
+App.revealEasterCube = function revealEasterCube(manual = false) {
+  const cube = document.getElementById("easterCube");
+  if (!cube) return;
+  cube.classList.add("show");
+  if (manual) {
+    App.toast("Easter Egg aktiviert");
+  } else {
+    App.toast("Ein dunkles Feld ist erschienen …");
+  }
+};
+
+App.openEasterChess = function openEasterChess() {
+  const cube = document.getElementById("easterCube");
+  if (cube) cube.classList.remove("show");
+  Util.save("easterSeen", true);
+  App.go("chess");
+};
+
+App.renderChessOpponents = function renderChessOpponents() {
+  const grid = document.getElementById("opponentGrid");
+  if (!grid) return;
+  const selected = State.chessOpponent || Util.load("chessOpponent", "czentovic");
+  grid.innerHTML = Object.values(CHESS_OPPONENTS).map(opponent => `
+    <button class="opponent-card ${selected === opponent.id ? "active" : ""}" onclick="App.setChessOpponent('${opponent.id}')" type="button">
+      <strong>${opponent.emoji} ${opponent.name}</strong>
+      <span>${opponent.style}</span>
+      <span>${opponent.text}</span>
+    </button>`).join("");
+};
+
+App.setChessOpponent = function setChessOpponent(opponentId) {
+  State.chessOpponent = opponentId;
+  Util.save("chessOpponent", opponentId);
+  App.renderChessOpponents();
+  App.startChessGame(opponentId);
+};
+
+App.restartChess = function restartChess() {
+  App.startChessGame(State.chessOpponent || "czentovic");
+};
+
+App.startChessGame = function startChessGame(opponentId = "czentovic", options = {}) {
+  State.chessOpponent = opponentId;
+  const rows = [
+    ["r","n","b","q","k","b","n","r"],
+    ["p","p","p","p","p","p","p","p"],
+    ["","","","","","","",""],
+    ["","","","","","","",""],
+    ["","","","","","","",""],
+    ["","","","","","","",""],
+    ["P","P","P","P","P","P","P","P"],
+    ["R","N","B","Q","K","B","N","R"]
+  ];
+  State.chess = {
+    board: rows,
+    turn: "white",
+    selected: null,
+    legal: [],
+    lastMove: null,
+    moves: 0,
+    capturedWhite: [],
+    capturedBlack: [],
+    gameOver: false,
+    log: [`Du spielst gegen ${CHESS_OPPONENTS[opponentId]?.name || "Czentovic"}.`]
+  };
+  App.renderChessOpponents();
+  App.renderChess();
+  if (!options.silent) App.toast("Neue Schachpartie gestartet");
+};
+
+App.renderChess = function renderChess() {
+  const boardEl = document.getElementById("chessBoard");
+  if (!boardEl || !State.chess) return;
+  const chess = State.chess;
+  boardEl.innerHTML = chess.board.map((row, r) => row.map((piece, c) => {
+    const light = (r + c) % 2 === 0;
+    const selected = chess.selected && chess.selected.r === r && chess.selected.c === c;
+    const legal = chess.legal.some(move => move.r === r && move.c === c);
+    const capture = legal && piece;
+    const last = chess.lastMove && ((chess.lastMove.from.r === r && chess.lastMove.from.c === c) || (chess.lastMove.to.r === r && chess.lastMove.to.c === c));
+    return `<button class="chess-square ${light ? "light" : "dark"} ${selected ? "selected" : ""} ${legal ? "legal" : ""} ${capture ? "capture" : ""} ${last ? "last-move" : ""}" onclick="App.handleChessSquare(${r},${c})" type="button">${CHESS_SYMBOLS[piece] || ""}</button>`;
+  }).join("")).join("");
+
+  const opponent = CHESS_OPPONENTS[State.chessOpponent || "czentovic"];
+  const pill = document.getElementById("chessOpponentPill");
+  const title = document.getElementById("chessStatusTitle");
+  const text = document.getElementById("chessStatusText");
+  if (pill) pill.textContent = `${opponent.emoji} Gegner: ${opponent.name}`;
+  if (title) title.textContent = chess.gameOver ? "Partie beendet" : (chess.turn === "white" ? "Du bist am Zug" : `${opponent.name} denkt …`);
+  if (text) {
+    text.textContent = chess.gameOver
+      ? "Starte eine neue Partie oder wähle einen anderen Charakter."
+      : `Züge: ${chess.moves}. Geschlagene schwarze Figuren: ${chess.capturedBlack.map(p => CHESS_SYMBOLS[p]).join(" ") || "–"}`;
+  }
+  const log = document.getElementById("chessLog");
+  if (log) {
+    log.innerHTML = chess.log.slice(-12).reverse().map(entry => `<div class="chess-log-entry">${Util.escape(entry)}</div>`).join("");
+  }
+};
+
+App.handleChessSquare = function handleChessSquare(r, c) {
+  const chess = State.chess;
+  if (!chess || chess.gameOver || chess.turn !== "white") return;
+  const piece = chess.board[r][c];
+  if (chess.selected) {
+    const move = chess.legal.find(item => item.r === r && item.c === c);
+    if (move) {
+      App.makeChessMove(chess.selected.r, chess.selected.c, r, c, "white");
+      chess.selected = null;
+      chess.legal = [];
+      App.renderChess();
+      if (!chess.gameOver) {
+        chess.turn = "black";
+        setTimeout(() => App.makeOpponentMove(), 520);
+      }
+      return;
+    }
+  }
+  if (piece && App.isWhitePiece(piece)) {
+    chess.selected = { r, c };
+    chess.legal = App.getLegalMoves(r, c, "white");
+  } else {
+    chess.selected = null;
+    chess.legal = [];
+  }
+  App.renderChess();
+};
+
+App.makeOpponentMove = function makeOpponentMove() {
+  const chess = State.chess;
+  if (!chess || chess.gameOver) return;
+  const moves = [];
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const piece = chess.board[r][c];
+      if (piece && App.isBlackPiece(piece)) {
+        App.getLegalMoves(r, c, "black").forEach(move => moves.push({ from: { r, c }, to: move, piece }));
+      }
+    }
+  }
+  if (!moves.length) {
+    chess.gameOver = true;
+    chess.log.push("Der Gegner kann nicht mehr ziehen. Du gewinnst!");
+    App.renderChess();
+    return;
+  }
+  const opponent = CHESS_OPPONENTS[State.chessOpponent || "czentovic"];
+  const chosen = App.chooseOpponentMove(moves, opponent);
+  App.makeChessMove(chosen.from.r, chosen.from.c, chosen.to.r, chosen.to.c, "black");
+  if (!chess.gameOver) chess.turn = "white";
+  App.renderChess();
+};
+
+App.chooseOpponentMove = function chooseOpponentMove(moves, opponent) {
+  const chess = State.chess;
+  const scored = moves.map(move => {
+    const target = chess.board[move.to.r][move.to.c];
+    let score = Math.random();
+    if (target) score += (CHESS_VALUES[target.toLowerCase()] || 0) * (opponent.level + 0.6);
+    if (opponent.id === "drb") score += (move.piece === "q" || move.piece === "n") ? 1.2 : 0;
+    if (opponent.id === "mcconnor") score += Math.random() * 6;
+    if (opponent.id === "czentovic") score += App.isMoveSafe(move) ? 0.8 : -0.4;
+    return { move, score };
+  }).sort((a, b) => b.score - a.score);
+  return scored[0].move;
+};
+
+App.isMoveSafe = function isMoveSafe(move) {
+  const piece = State.chess.board[move.from.r][move.from.c];
+  const target = State.chess.board[move.to.r][move.to.c];
+  State.chess.board[move.to.r][move.to.c] = piece;
+  State.chess.board[move.from.r][move.from.c] = "";
+  let attacked = false;
+  for (let r = 0; r < 8 && !attacked; r++) {
+    for (let c = 0; c < 8 && !attacked; c++) {
+      const p = State.chess.board[r][c];
+      if (p && App.isWhitePiece(p)) {
+        attacked = App.getLegalMoves(r, c, "white", { ignoreSafety: true }).some(m => m.r === move.to.r && m.c === move.to.c);
+      }
+    }
+  }
+  State.chess.board[move.from.r][move.from.c] = piece;
+  State.chess.board[move.to.r][move.to.c] = target;
+  return !attacked;
+};
+
+App.makeChessMove = function makeChessMove(fr, fc, tr, tc, side) {
+  const chess = State.chess;
+  const piece = chess.board[fr][fc];
+  const captured = chess.board[tr][tc];
+  chess.board[tr][tc] = piece;
+  chess.board[fr][fc] = "";
+  if (piece === "P" && tr === 0) chess.board[tr][tc] = "Q";
+  if (piece === "p" && tr === 7) chess.board[tr][tc] = "q";
+  chess.lastMove = { from: { r: fr, c: fc }, to: { r: tr, c: tc } };
+  chess.moves += side === "white" ? 1 : 0;
+  const mover = side === "white" ? "Du" : (CHESS_OPPONENTS[State.chessOpponent]?.name || "Gegner");
+  const notation = `${String.fromCharCode(97 + fc)}${8 - fr} → ${String.fromCharCode(97 + tc)}${8 - tr}`;
+  if (captured) {
+    if (side === "white") chess.capturedBlack.push(captured); else chess.capturedWhite.push(captured);
+    chess.log.push(`${mover}: ${CHESS_SYMBOLS[piece]} ${notation} schlägt ${CHESS_SYMBOLS[captured]}`);
+    if (captured.toLowerCase() === "k") {
+      chess.gameOver = true;
+      chess.log.push(side === "white" ? "Du hast den König geschlagen. Sieg!" : "Der Gegner hat deinen König geschlagen.");
+      App.toast(side === "white" ? "Du gewinnst das Duell!" : "Der Gegner gewinnt.");
+    }
+  } else {
+    chess.log.push(`${mover}: ${CHESS_SYMBOLS[piece]} ${notation}`);
+  }
+};
+
+App.getLegalMoves = function getLegalMoves(r, c, side, options = {}) {
+  const board = State.chess.board;
+  const piece = board[r][c];
+  if (!piece) return [];
+  const lower = piece.toLowerCase();
+  const own = side === "white" ? App.isWhitePiece : App.isBlackPiece;
+  const enemy = side === "white" ? App.isBlackPiece : App.isWhitePiece;
+  const moves = [];
+  const add = (rr, cc, slide = false) => {
+    if (rr < 0 || rr > 7 || cc < 0 || cc > 7) return false;
+    const target = board[rr][cc];
+    if (!target) {
+      moves.push({ r: rr, c: cc });
+      return slide;
+    }
+    if (enemy(target)) moves.push({ r: rr, c: cc });
+    return false;
+  };
+  if (lower === "p") {
+    const dir = side === "white" ? -1 : 1;
+    const start = side === "white" ? 6 : 1;
+    if (board[r + dir] && !board[r + dir][c]) {
+      moves.push({ r: r + dir, c });
+      if (r === start && board[r + dir * 2] && !board[r + dir * 2][c]) moves.push({ r: r + dir * 2, c });
+    }
+    for (const dc of [-1, 1]) {
+      const rr = r + dir;
+      const cc = c + dc;
+      if (rr >= 0 && rr < 8 && cc >= 0 && cc < 8 && board[rr][cc] && enemy(board[rr][cc])) moves.push({ r: rr, c: cc });
+    }
+  }
+  if (lower === "n") {
+    [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr, dc]) => add(r + dr, c + dc));
+  }
+  if (["b", "r", "q"].includes(lower)) {
+    const dirs = [];
+    if (["b", "q"].includes(lower)) dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+    if (["r", "q"].includes(lower)) dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+    dirs.forEach(([dr, dc]) => {
+      let rr = r + dr;
+      let cc = c + dc;
+      while (add(rr, cc, true)) {
+        rr += dr;
+        cc += dc;
+      }
+    });
+  }
+  if (lower === "k") {
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr || dc) add(r + dr, c + dc);
+      }
+    }
+  }
+  return moves.filter(move => !own(board[move.r][move.c]));
+};
+
+App.isWhitePiece = function isWhitePiece(piece) {
+  return !!piece && piece === piece.toUpperCase();
+};
+
+App.isBlackPiece = function isBlackPiece(piece) {
+  return !!piece && piece === piece.toLowerCase();
+};
+
+
+/* ============================================================
+   05 KEYBOARD SHORTCUTS
+   ============================================================ */
+document.addEventListener("keydown", event => {
+  if (!State.quiz) return;
+  if ($("#screen-quiz")?.classList.contains("active") === false) return;
+  const key = event.key.toLowerCase();
+  const question = State.quiz.questions[State.quiz.index];
+  if (question.type === "mc") {
+    const letters = ["a", "b", "c", "d", "e", "f"];
+    const index = letters.indexOf(key);
+    if (index >= 0 && index < (question.options || []).length) {
+      App.selectMc(index);
+    }
+  }
+  if (question.type === "tf") {
+    if (key === "j" || key === "y") App.selectTf(true);
+    if (key === "n") App.selectTf(false);
+  }
+  if (key === "enter") {
+    if ($("#nextBtn") && !$("#nextBtn").classList.contains("hidden")) {
+      App.nextQuestion();
+    } else {
+      App.checkAnswer();
+    }
+  }
+});
+
+/* ============================================================
+   06 INIT
+   ============================================================ */
+document.addEventListener("DOMContentLoaded", App.init);
+</script>
+</body>
+</html>
